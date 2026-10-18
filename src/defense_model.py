@@ -1,7 +1,7 @@
 
 
 
-
+import random
 from dataclasses import dataclass
 from enum import Enum
 
@@ -68,3 +68,35 @@ class SensorProfile:
         ):
             if not 0.0 <= value <= 1.0:
                 raise ValueError(f"{name} must be between 0 and 1")
+
+
+class DefenseModel:
+    """Decides the defense outcome of a transition."""
+
+    def __init__(self, sensors, seed=None):
+        self.sensors = dict(sensors)
+        self._rng = random.Random(seed)
+
+    def reset(self, seed=None):
+        if seed is not None:
+            self._rng = random.Random(seed)
+
+    def decide(self, sensor_id=None):
+        detect_roll = self._rng.random()
+        block_roll = self._rng.random()
+
+        if sensor_id is None:
+            return evaluate_event(DefenseOutcome.NOT_DETECTED)
+
+        if sensor_id not in self.sensors:
+            raise ValueError(f"Unknown sensor: {sensor_id}")
+
+        profile = self.sensors[sensor_id]
+
+        if detect_roll >= profile.detect_prob:
+            return evaluate_event(DefenseOutcome.NOT_DETECTED)
+
+        if block_roll < profile.block_prob:
+            return evaluate_event(DefenseOutcome.BLOCKED, sensor_id)
+
+        return evaluate_event(DefenseOutcome.DETECTED, sensor_id)

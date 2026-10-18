@@ -3,8 +3,12 @@ import unittest
 
 from dataclasses import FrozenInstanceError
 
-from src.defense_model import DefenseOutcome, SensorProfile, evaluate_event
-
+from src.defense_model import (
+    DefenseModel,
+    DefenseOutcome,
+    SensorProfile,
+    evaluate_event,
+)
 class TestDefenseModel(unittest.TestCase):
 
     def test_detected_event(self):
@@ -65,6 +69,71 @@ class TestSensorProfile(unittest.TestCase):
         with self.assertRaises(FrozenInstanceError):
             profile.detect_prob = 0.1
 
-            
+def make_model(detect, block, seed=0):
+    return DefenseModel(
+        {"Sensor A": SensorProfile(detect, block)},
+        seed=seed,
+    )
+
+
+class TestDefenseModelDecisions(unittest.TestCase):
+
+    def test_no_sensor_is_not_detected(self):
+        model = make_model(1.0, 1.0)
+
+        result = model.decide(None)
+
+        self.assertEqual(result.outcome, DefenseOutcome.NOT_DETECTED)
+        self.assertIsNone(result.sensor_id)
+
+    def test_unknown_sensor_is_rejected(self):
+        model = make_model(0.5, 0.5)
+
+        with self.assertRaises(ValueError):
+            model.decide("Sensor Z")
+
+    def test_certain_detection_and_block_gives_blocked(self):
+        model = make_model(1.0, 1.0)
+
+        for _ in range(20):
+            result = model.decide("Sensor A")
+            self.assertEqual(result.outcome, DefenseOutcome.BLOCKED)
+            self.assertFalse(result.transition_allowed)
+
+    def test_certain_detection_without_block_gives_detected(self):
+        model = make_model(1.0, 0.0)
+
+        for _ in range(20):
+            result = model.decide("Sensor A")
+            self.assertEqual(result.outcome, DefenseOutcome.DETECTED)
+            self.assertTrue(result.transition_allowed)
+
+    def test_zero_detection_gives_not_detected(self):
+        model = make_model(0.0, 1.0)
+
+        for _ in range(20):
+            result = model.decide("Sensor A")
+            self.assertEqual(result.outcome, DefenseOutcome.NOT_DETECTED)
+            self.assertIsNone(result.sensor_id)
+
+    def test_same_seed_gives_same_decisions(self):
+        first = make_model(0.5, 0.5, seed=7)
+        second = make_model(0.5, 0.5, seed=7)
+
+        outcomes_first = [first.decide("Sensor A").outcome for _ in range(30)]
+        outcomes_second = [second.decide("Sensor A").outcome for _ in range(30)]
+
+        self.assertEqual(outcomes_first, outcomes_second)
+
+    def test_reset_with_seed_repeats_decisions(self):
+        model = make_model(0.5, 0.5, seed=3)
+
+        before = [model.decide("Sensor A").outcome for _ in range(30)]
+        model.reset(seed=3)
+        after = [model.decide("Sensor A").outcome for _ in range(30)]
+
+        self.assertEqual(before, after)
+
+        
 if __name__ == "__main__":
     unittest.main()
