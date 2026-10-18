@@ -76,6 +76,13 @@ def make_model(detect, block, seed=0):
     )
 
 
+def make_model(detect, block, seed=0, boost=0.0):
+    return DefenseModel(
+        {"Sensor A": SensorProfile(detect, block)},
+        seed=seed,
+        detection_boost=boost,
+    )
+
 class TestDefenseModelDecisions(unittest.TestCase):
 
     def test_no_sensor_is_not_detected(self):
@@ -134,6 +141,57 @@ class TestDefenseModelDecisions(unittest.TestCase):
 
         self.assertEqual(before, after)
 
-        
+
+class TestDetectionBoost(unittest.TestCase):
+
+    def detect_once(self, model):
+        for _ in range(200):
+            if model.decide("Sensor A").detected:
+                return
+
+        self.fail("No detection happened in 200 tries")
+
+    def test_invalid_boost_is_rejected(self):
+        with self.assertRaises(ValueError):
+            make_model(0.5, 0.5, boost=1.5)
+
+        with self.assertRaises(ValueError):
+            make_model(0.5, 0.5, boost=-0.1)
+
+    def test_no_boost_before_first_detection(self):
+        model = make_model(0.4, 0.0, boost=0.3)
+
+        self.assertAlmostEqual(model.effective_detect_prob("Sensor A"), 0.4)
+
+    def test_boost_applies_after_detection(self):
+        model = make_model(0.4, 0.0, boost=0.3)
+
+        self.detect_once(model)
+
+        self.assertAlmostEqual(model.effective_detect_prob("Sensor A"), 0.7)
+
+    def test_boost_is_capped_at_one(self):
+        model = make_model(0.9, 0.0, boost=0.5)
+
+        self.detect_once(model)
+
+        self.assertEqual(model.effective_detect_prob("Sensor A"), 1.0)
+
+    def test_reset_clears_boost(self):
+        model = make_model(0.4, 0.0, boost=0.3)
+        self.detect_once(model)
+
+        model.reset()
+
+        self.assertAlmostEqual(model.effective_detect_prob("Sensor A"), 0.4)
+
+    def test_default_boost_changes_nothing(self):
+        model = make_model(0.4, 0.0)
+
+        self.detect_once(model)
+
+        self.assertAlmostEqual(model.effective_detect_prob("Sensor A"), 0.4)
+
+
 if __name__ == "__main__":
     unittest.main()

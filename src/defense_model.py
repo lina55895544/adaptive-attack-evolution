@@ -1,6 +1,3 @@
-
-
-
 import random
 from dataclasses import dataclass
 from enum import Enum
@@ -73,13 +70,28 @@ class SensorProfile:
 class DefenseModel:
     """Decides the defense outcome of a transition."""
 
-    def __init__(self, sensors, seed=None):
+    def __init__(self, sensors, seed=None, detection_boost=0.0):
+        if not 0.0 <= detection_boost <= 1.0:
+            raise ValueError("detection_boost must be between 0 and 1")
+
         self.sensors = dict(sensors)
+        self.detection_boost = detection_boost
         self._rng = random.Random(seed)
+        self._boost_active = False
 
     def reset(self, seed=None):
+        self._boost_active = False
+
         if seed is not None:
             self._rng = random.Random(seed)
+
+    def effective_detect_prob(self, sensor_id):
+        base = self.sensors[sensor_id].detect_prob
+
+        if self._boost_active:
+            return min(1.0, base + self.detection_boost)
+
+        return base
 
     def decide(self, sensor_id=None):
         detect_roll = self._rng.random()
@@ -93,8 +105,10 @@ class DefenseModel:
 
         profile = self.sensors[sensor_id]
 
-        if detect_roll >= profile.detect_prob:
+        if detect_roll >= self.effective_detect_prob(sensor_id):
             return evaluate_event(DefenseOutcome.NOT_DETECTED)
+
+        self._boost_active = True
 
         if block_roll < profile.block_prob:
             return evaluate_event(DefenseOutcome.BLOCKED, sensor_id)
