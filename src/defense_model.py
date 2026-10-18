@@ -52,3 +52,19 @@ def evaluate_event(
         )
 
     raise ValueError(f"Unsupported defense outcome: {outcome}")
+
+
+@dataclass(frozen=True)
+class SensorProfile:
+    """Probabilistic behavior of one simulated sensor."""
+
+    detect_prob: float
+    block_prob: float
+
+    def __post_init__(self):
+        for name, value in (
+            ("detect_prob", self.detect_prob),
+            ("block_prob", self.block_prob),
+        ):
+            if not 0.0 <= value <= 1.0:
+                raise ValueError(f"{name} must be between 0 and 1")

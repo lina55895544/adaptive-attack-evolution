@@ -1,8 +1,9 @@
 
 import unittest
 
-from src.defense_model import DefenseOutcome, evaluate_event
+from dataclasses import FrozenInstanceError
 
+from src.defense_model import DefenseOutcome, SensorProfile, evaluate_event
 
 class TestDefenseModel(unittest.TestCase):
 
@@ -39,5 +40,31 @@ class TestDefenseModel(unittest.TestCase):
         self.assertEqual(result.outcome, DefenseOutcome.DETECTED)
 
 
+class TestSensorProfile(unittest.TestCase):
+
+    def test_valid_profile_is_created(self):
+        profile = SensorProfile(0.8, 0.3)
+
+        self.assertEqual(profile.detect_prob, 0.8)
+        self.assertEqual(profile.block_prob, 0.3)
+
+    def test_boundary_values_are_allowed(self):
+        SensorProfile(0.0, 0.0)
+        SensorProfile(1.0, 1.0)
+
+    def test_invalid_probability_is_rejected(self):
+        with self.assertRaises(ValueError):
+            SensorProfile(1.5, 0.3)
+
+        with self.assertRaises(ValueError):
+            SensorProfile(0.5, -0.1)
+
+    def test_profile_is_immutable(self):
+        profile = SensorProfile(0.8, 0.3)
+
+        with self.assertRaises(FrozenInstanceError):
+            profile.detect_prob = 0.1
+
+            
 if __name__ == "__main__":
     unittest.main()
