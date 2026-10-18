@@ -27,6 +27,7 @@ class TestQLearningAgent(unittest.TestCase):
             gamma=0.95,
             epsilon=0.0,
             epsilon_min=0.0,
+           
         )
 
         state = ("web_server", "NONE", 10)
@@ -105,6 +106,66 @@ class TestQLearningAgent(unittest.TestCase):
                 loaded_agent.q_table,
                 agent.q_table,
             )
+
+
+
+    def test_get_q_values(self):
+        agent = QLearningAgent(seed=42)
+
+        state = ("web_server", "DETECTED", 7)
+
+        agent.q_table[(state, "internal_server")] = 5.0
+        agent.q_table[(state, "server_b")] = 2.0
+
+        q_values = agent.get_q_values(
+            state,
+            ["internal_server", "server_b"],
+        )
+
+        self.assertEqual(
+            q_values,
+            {
+                "internal_server": 5.0,
+                "server_b": 2.0,
+            },
+        )
+
+
+    def test_select_action_with_simulation_state(self):
+        from dataclasses import dataclass
+
+        @dataclass
+        class MockSimulationState:
+            current_node: str
+            previous_outcome: str
+            episode_status: str
+            steps: int
+
+        agent = QLearningAgent(
+            epsilon=0.0,
+            epsilon_min=0.0,
+            seed=42,
+        )
+
+        state = MockSimulationState(
+            current_node="web_server",
+            previous_outcome="NONE",
+            episode_status="active",
+            steps=2,
+        )
+
+        # Expected state key: (current_node, previous_outcome, steps)
+        state_key = ("web_server", "NONE", 2)
+        agent.q_table[(state_key, "server_b")] = 5.0
+        agent.q_table[(state_key, "internal_server")] = 1.0
+
+        action = agent.select_action(
+            state,
+            ["internal_server", "server_b"],
+        )
+
+        self.assertEqual(action, "server_b")
+
 
 
 

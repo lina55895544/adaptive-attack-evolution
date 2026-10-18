@@ -1,6 +1,4 @@
 
-
-
 import random
 import json
 from pathlib import Path
@@ -40,16 +38,23 @@ class QLearningAgent:
         self.rng = random.Random(seed)
         self.q_table = {}
 
+    def _state_key(self, state):
+        """Convert a simulation state into a consistent, hashable key."""
+        if hasattr(state, "current_node"):
+            return (
+                state.current_node,
+                state.previous_outcome,
+                state.steps,
+            )
 
-
-
-
+        return tuple(state)
 
     def select_action(self, state, available_actions, training=True):
         if not available_actions:
             raise ValueError("available_actions cannot be empty")
 
-        state_key = tuple(state)
+        state_key = self._state_key(state)
+
         if training and self.rng.random() < self.epsilon:
             return self.rng.choice(available_actions)
 
@@ -57,6 +62,7 @@ class QLearningAgent:
             self.q_table.get((state_key, action), 0.0)
             for action in available_actions
         ]
+
         max_q = max(q_values)
 
         best_actions = [
@@ -67,7 +73,13 @@ class QLearningAgent:
 
         return self.rng.choice(best_actions)
 
+    def get_q_values(self, state, available_actions):
+        state_key = self._state_key(state)
 
+        return {
+            action: self.q_table.get((state_key, action), 0.0)
+            for action in available_actions
+        }
 
     def update(
         self,
@@ -78,8 +90,8 @@ class QLearningAgent:
         next_available_actions,
         done,
     ):
-        state_key = tuple(state)
-        next_state_key = tuple(next_state)
+        state_key = self._state_key(state)
+        next_state_key = self._state_key(next_state)
 
         current_q = self.q_table.get((state_key, action), 0.0)
 
@@ -92,15 +104,11 @@ class QLearningAgent:
             )
 
         target = reward + self.gamma * future_q
-
         new_q = current_q + self.alpha * (target - current_q)
 
         self.q_table[(state_key, action)] = new_q
 
         return new_q
-
-
-
 
     def decay_epsilon(self):
         self.epsilon = max(
@@ -108,8 +116,6 @@ class QLearningAgent:
             self.epsilon * self.epsilon_decay,
         )
         return self.epsilon
-
-
 
     def save(self, path):
         data = []
