@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from src.network_model import build_network
-from src.defense_model import DefenseOutcome, evaluate_event
+from src.scenarios import build_defense
 
 
 @dataclass
@@ -14,17 +14,20 @@ class SimulationState:
 
 
 class SimulationEnvironment:
-    def __init__(self, max_steps=10):
+    def __init__(self, max_steps=10, 
+        scenario_name="balanced", seed=None):
         if max_steps < 1:
             raise ValueError("max_steps must be at least 1")
 
         self.graph = build_network()
+        self.defense = build_defense(scenario_name, seed=seed)
         self.max_steps = max_steps
         self.state = None
         self.event_log = []
 
     def reset(self):
         self.event_log = []
+        self.defense.reset()
         self.state = SimulationState(
             current_node="attacker",
             previous_outcome="NONE",
@@ -42,7 +45,7 @@ class SimulationEnvironment:
 
         return list(self.graph.successors(self.state.current_node))
 
-    def step(self, next_node, outcome, sensor_id=None):
+    def step(self, next_node):
         if self.state is None:
             raise RuntimeError("Call reset() before stepping")
 
@@ -52,10 +55,9 @@ class SimulationEnvironment:
         if next_node not in self.available_actions():
             raise ValueError("Transition is not allowed by the graph")
 
-        if not isinstance(outcome, DefenseOutcome):
-            raise ValueError("outcome must be a DefenseOutcome")
 
-        result = evaluate_event(outcome, sensor_id)
+        sensor_id = self.graph.nodes[next_node].get("sensor")
+        result = self.defense.decide(sensor_id)
         self.state.steps += 1
 
         self.event_log.append({

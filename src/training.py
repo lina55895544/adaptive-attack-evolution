@@ -1,7 +1,6 @@
 
 import csv
 import json
-import random
 from pathlib import Path
 
 from src.defense_model import DefenseOutcome
@@ -14,6 +13,7 @@ def train_agent(
     max_steps=10,
     seed=42,
     output_dir="outputs",
+    scenario_name="balanced",
 ):
     if episodes < 1:
         raise ValueError("episodes must be at least 1")
@@ -21,11 +21,14 @@ def train_agent(
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
 
-    rng = random.Random(seed)
     agent = QLearningAgent(seed=seed)
-    environment = SimulationEnvironment(max_steps=max_steps)
 
-    outcomes = list(DefenseOutcome)
+    environment = SimulationEnvironment(
+        max_steps=max_steps,
+        scenario_name=scenario_name,
+        seed=seed,
+    )
+
     episode_results = []
     event_records = []
 
@@ -39,7 +42,6 @@ def train_agent(
             if not actions:
                 break
 
-            # Save the state before the environment changes it.
             old_state = (
                 state.current_node,
                 state.previous_outcome,
@@ -52,10 +54,8 @@ def train_agent(
                 training=True,
             )
 
-            # Synthetic outcomes for training the prototype.
-            outcome = rng.choice(outcomes)
-
-            state, result = environment.step(action, outcome)
+            # The environment obtains the defense result itself.
+            state, result = environment.step(action)
 
             if result.outcome == DefenseOutcome.BLOCKED:
                 reward = -5.0
@@ -75,6 +75,7 @@ def train_agent(
                 state.previous_outcome,
                 state.steps,
             )
+
             done = state.episode_status != "active"
             next_actions = environment.available_actions()
 
@@ -100,6 +101,7 @@ def train_agent(
                 "sensor_id": result.sensor_id,
                 "reward": reward,
                 "episode_status": state.episode_status,
+                "scenario": scenario_name,
             })
 
         agent.decay_epsilon()
@@ -111,16 +113,23 @@ def train_agent(
             "final_node": state.current_node,
             "status": state.episode_status,
             "epsilon": agent.epsilon,
+            "scenario": scenario_name,
         })
 
     # Save episode summaries.
     with (output_path / "training_results.csv").open(
         "w", newline="", encoding="utf-8"
     ) as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=episode_results[0].keys(),
-        )
+        fieldnames = [
+            "episode",
+            "steps",
+            "total_reward",
+            "final_node",
+            "status",
+            "epsilon",
+            "scenario",
+        ]
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(episode_results)
 
