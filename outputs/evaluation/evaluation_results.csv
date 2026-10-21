@@ -1,0 +1,13 @@
+scenario,policy,success_rate,average_reward,average_steps,detection_count,blocked_termination_rate
+a_very_strong,Random,72.0,8.54,3.72,63,28.000000000000004
+a_very_strong,Fixed,55.00000000000001,5.35,3.55,95,45.0
+a_very_strong,Q-learning,96.0,12.78,3.96,31,4.0
+b_very_strong,Random,74.0,8.74,3.74,68,26.0
+b_very_strong,Fixed,96.0,12.78,3.96,31,4.0
+b_very_strong,Q-learning,55.00000000000001,5.35,3.55,95,45.0
+weak_both,Random,99.0,13.65,3.99,10,1.0
+weak_both,Fixed,99.0,13.65,3.99,10,1.0
+weak_both,Q-learning,99.0,13.65,3.99,10,1.0
+tightening,Random,94.0,12.42,3.94,34,6.0
+tightening,Fixed,94.0,12.42,3.94,34,6.0
+tightening,Q-learning,94.0,12.42,3.94,34,6.0
