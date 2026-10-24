@@ -1,0 +1,7 @@
+episode,steps,total_reward,final_node,status,epsilon,scenario
+1,4,12.0,database,terminated,0.995,a_strong_b_weak
+2,4,14.0,database,terminated,0.990025,b_strong_a_weak
+3,3,-3.0,web_server,terminated,0.985074875,balanced
+4,4,14.0,database,terminated,0.9801495006250001,a_strong_b_weak
+5,4,14.0,database,terminated,0.9752487531218751,b_strong_a_weak
+6,4,14.0,database,terminated,0.9703725093562657,balanced

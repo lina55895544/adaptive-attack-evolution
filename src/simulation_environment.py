@@ -11,6 +11,7 @@ class SimulationState:
     previous_outcome: str
     episode_status: str
     steps: int
+    scenario_name: str = "balanced"
 
 
 class SimulationEnvironment:
@@ -21,6 +22,7 @@ class SimulationEnvironment:
 
         self.graph = build_network()
         self.defense = build_defense(scenario_name, seed=seed)
+        self.scenario_name = scenario_name
         self.max_steps = max_steps
         self.state = None
         self.event_log = []
@@ -33,6 +35,7 @@ class SimulationEnvironment:
             previous_outcome="NONE",
             episode_status="active",
             steps=0,
+            scenario_name=self.scenario_name,
         )
         return self.state
 

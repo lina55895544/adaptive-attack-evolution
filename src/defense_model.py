@@ -45,7 +45,7 @@ def evaluate_event(
             outcome=outcome,
             detected=False,
             transition_allowed=True,
-            sensor_id=None,
+            sensor_id=sensor_id,
         )
 
     raise ValueError(f"Unsupported defense outcome: {outcome}")
@@ -105,8 +105,12 @@ class DefenseModel:
 
         profile = self.sensors[sensor_id]
 
+
         if detect_roll >= self.effective_detect_prob(sensor_id):
-            return evaluate_event(DefenseOutcome.NOT_DETECTED)
+            return evaluate_event(
+                DefenseOutcome.NOT_DETECTED,
+                sensor_id=sensor_id,
+    )
 
         self._boost_active = True
 

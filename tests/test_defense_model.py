@@ -31,13 +31,20 @@ class TestDefenseModel(unittest.TestCase):
         self.assertFalse(result.transition_allowed)
         self.assertEqual(result.sensor_id, "Sensor B")
 
+
     def test_not_detected_event(self):
-        result = evaluate_event(DefenseOutcome.NOT_DETECTED)
+        result = evaluate_event(
+            DefenseOutcome.NOT_DETECTED,
+            sensor_id="Sensor A",
+    )
 
         self.assertFalse(result.detected)
         self.assertTrue(result.transition_allowed)
-        self.assertIsNone(result.sensor_id)
+        self.assertEqual(result.sensor_id, "Sensor A")
 
+
+
+    
     def test_result_contains_outcome(self):
         result = evaluate_event(DefenseOutcome.DETECTED)
 
@@ -121,7 +128,7 @@ class TestDefenseModelDecisions(unittest.TestCase):
         for _ in range(20):
             result = model.decide("Sensor A")
             self.assertEqual(result.outcome, DefenseOutcome.NOT_DETECTED)
-            self.assertIsNone(result.sensor_id)
+            self.assertEqual(result.sensor_id, "Sensor A")
 
     def test_same_seed_gives_same_decisions(self):
         first = make_model(0.5, 0.5, seed=7)

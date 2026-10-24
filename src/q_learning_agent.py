@@ -42,6 +42,8 @@ class QLearningAgent:
         """Convert a simulation state into a consistent, hashable key."""
         if hasattr(state, "current_node"):
             return (
+
+                getattr(state, "scenario_name", "balanced"),
                 state.current_node,
                 state.previous_outcome,
                 state.steps,
