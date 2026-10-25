@@ -4,6 +4,10 @@
 import json
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")  # headless: plots are written to files
+
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 

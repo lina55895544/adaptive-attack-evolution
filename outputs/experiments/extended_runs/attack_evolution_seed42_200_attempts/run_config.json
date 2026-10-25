@@ -1,0 +1,12 @@
+{
+  "scenario_name": "a_strong_b_weak",
+  "attempts": 200,
+  "seed": 42,
+  "max_steps": 10,
+  "learn": true,
+  "scenario_aware": true,
+  "alpha": 0.1,
+  "gamma": 0.95,
+  "source_q_table": "outputs\\training_multiscenario\\q_table.json",
+  "evolved_q_table": "outputs\\attack_evolution_200_attempts\\q_table_evolved.json"
+}

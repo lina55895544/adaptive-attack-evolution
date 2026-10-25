@@ -1,0 +1,82 @@
+[
+  {
+    "state": [
+      "*",
+      "attacker",
+      "NONE",
+      0
+    ],
+    "action": "internet",
+    "value": 11.241674543431737
+  },
+  {
+    "state": [
+      "*",
+      "internal_server",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.99999999490828
+  },
+  {
+    "state": [
+      "*",
+      "internal_server",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.999999999999993
+  },
+  {
+    "state": [
+      "*",
+      "internet",
+      "NOT_DETECTED",
+      1
+    ],
+    "action": "web_server",
+    "value": 10.566387211182185
+  },
+  {
+    "state": [
+      "*",
+      "server_b",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.999389133846021
+  },
+  {
+    "state": [
+      "*",
+      "server_b",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.966524220056126
+  },
+  {
+    "state": [
+      "*",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "internal_server",
+    "value": 9.829665871363405
+  },
+  {
+    "state": [
+      "*",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "server_b",
+    "value": 7.251094177901028
+  }
+]

@@ -3,3 +3,4 @@ networkx
 streamlit
 pandas
 matplotlib
+pytest

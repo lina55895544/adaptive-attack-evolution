@@ -1,0 +1,162 @@
+[
+  {
+    "state": [
+      "a_strong_b_weak",
+      "attacker",
+      "NONE",
+      0
+    ],
+    "action": "internet",
+    "value": 11.665924417343444
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "internal_server",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.025076806838225
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "internal_server",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 8.2039475888381
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "internet",
+      "NOT_DETECTED",
+      1
+    ],
+    "action": "web_server",
+    "value": 10.992741454274421
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "server_b",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.99497546501804
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "server_b",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.999999999999993
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "internal_server",
+    "value": 5.153884005773915
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "server_b",
+    "value": 10.0471403783595
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "attacker",
+      "NONE",
+      0
+    ],
+    "action": "internet",
+    "value": 12.176895091131524
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "internal_server",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.96280468895125
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "internal_server",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.999999999999993
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "internet",
+      "NOT_DETECTED",
+      1
+    ],
+    "action": "web_server",
+    "value": 11.728909361639543
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "server_b",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.58032753307536
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "server_b",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 5.7387341
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "internal_server",
+    "value": 11.18587263885095
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "server_b",
+    "value": 5.46009070264442
+  }
+]

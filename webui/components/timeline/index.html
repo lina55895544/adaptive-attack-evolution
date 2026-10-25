@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Event timeline</title>
+<style>
+  :root { --bg:#070A12; --card:#111827; --elevated:#161E2D; --border:#263247; --border-strong:#34415A;
+          --text:#F3F4F6; --muted:#9CA3AF; --subtle:#6B7280; --inactive:#4B5563;
+          --primary:#60A5FA; --secondary:#22D3EE; --violet:#8B5CF6; --success:#34D399;
+          --warning:#FBBF24; --error:#FB7185; }
+  #root { position:relative; }
+  html, body { margin:0; background:transparent; color:var(--text);
+               font-family: Inter, "Segoe UI", system-ui, sans-serif; font-size:13px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--muted); font-size:12px; padding:2px 2px 10px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .legend svg { flex:none; }
+  .frame { position:relative; border:1px solid var(--border); border-radius:12px; background:var(--card); overflow:hidden; }
+  .scroll { overflow:auto; max-height:430px; }
+  .row { display:flex; align-items:stretch; border-top:1px solid var(--border); min-height:66px; }
+  .row:first-child { border-top:none; }
+  .axis { position:sticky; top:0; z-index:3; background:var(--card); border-bottom:1px solid var(--border); }
+  .axis .head { color:var(--subtle); font-size:11px; letter-spacing:.08em; text-transform:uppercase; padding:9px 12px; }
+  .head { position:sticky; left:0; z-index:2; flex:none; width:206px; box-sizing:border-box; padding:9px 12px;
+          background:var(--card); border-right:1px solid var(--border); cursor:pointer; outline:none; }
+  .head:hover, .head:focus-visible { background:var(--elevated); }
+  .head.active { box-shadow: inset 3px 0 0 var(--secondary); }
+  .head .t { font-weight:600; font-size:13px; }
+  .head .s { color:var(--muted); font-size:11.5px; margin-top:3px; line-height:1.35; }
+  .track { position:relative; flex:none; }
+  svg { display:block; overflow:visible; }
+  .mk { cursor:pointer; outline:none; }
+  .mk .shape { transition: transform .22s ease, fill .22s ease, stroke .22s ease; transform-box: fill-box; transform-origin: center; }
+  .mk:hover .shape, .mk:focus-visible .shape { transform: scale(1.15); }
+  .mk:focus-visible .focus { opacity:1; }
+  .mk .focus { fill:none; stroke:var(--text); stroke-width:1.5; opacity:0; }
+  .halo { transition: transform .38s cubic-bezier(.2,.7,.2,1), opacity .2s ease; pointer-events:none; opacity:0; }
+  .halo.on { opacity:1; }
+  .pulse { animation: ring 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes ring { 0% { opacity:.55; transform:scale(1); } 100% { opacity:0; transform:scale(1.9); } }
+  .tip { position:absolute; display:none; pointer-events:none; z-index:9; max-width:280px; background:var(--elevated);
+         border:1px solid var(--border-strong); border-radius:8px; padding:8px 10px; font-size:12px; line-height:1.45;
+         box-shadow: 0 10px 24px -12px rgba(0,0,0,.7); }
+  .tip b { font-weight:600; }
+  .tip .m { color:var(--muted); }
+  .empty { padding:18px; color:var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function () {
+  "use strict";
+  var STEP = 80, PAD = 44, LANE_H = 66, MID = LANE_H / 2;
+  var state = { key: "", lanes: [], order: [], selected: null, palette: {} };
+  var root = document.getElementById("root");
+
+  function send(type, data) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data), "*");
+  }
+
+  function applyPalette(p) {
+    if (!p) { return; }
+    var r = document.documentElement.style;
+    Object.keys(p).forEach(function (k) { r.setProperty("--" + k, p[k]); });
+    state.palette = p;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function fmtReward(v) {
+    if (v == null || isNaN(v)) { return "not recorded"; }
+    return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+  }
+
+  // Marker shapes. Each kind has its own silhouette so colour is never the only cue.
+  function marker(ev, x, y) {
+    var c = state.palette, r = 8, out = "", fill, stroke, sw = 1.5;
+    switch (ev.kind) {
+      case "start":
+        fill = c.card; stroke = c.secondary; sw = 2;
+        out = '<circle class="shape" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>' +
+              '<circle cx="' + x + '" cy="' + y + '" r="2.5" fill="' + stroke + '"/>';
+        break;
+      case "move":
+        fill = c.elevated; stroke = c.muted;
+        out = '<circle class="shape" cx="' + x + '" cy="' + y + '" r="' + (r - 1) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+        break;
+      case "detected":
+        out = '<path class="shape" d="M' + x + ' ' + (y - r - 1) + ' L' + (x + r + 1) + ' ' + y + ' L' + x + ' ' + (y + r + 1) + ' L' + (x - r - 1) + ' ' + y + ' Z" fill="' + c.error + '" fill-opacity=".85" stroke="' + c.error + '" stroke-width="1.5"/>';
+        break;
+      case "blocked":
+        out = '<g class="shape"><rect x="' + (x - r) + '" y="' + (y - r) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" rx="2" fill="' + c.error + '"/>' +
+              '<path d="M' + (x - 3.5) + ' ' + (y - 3.5) + ' L' + (x + 3.5) + ' ' + (y + 3.5) + ' M' + (x + 3.5) + ' ' + (y - 3.5) + ' L' + (x - 3.5) + ' ' + (y + 3.5) + '" stroke="' + c.bg + '" stroke-width="2" stroke-linecap="round"/></g>';
+        break;
+      case "success":
+        out = '<g class="shape"><circle cx="' + x + '" cy="' + y + '" r="' + (r + 1) + '" fill="' + c.success + '"/>' +
+              '<path d="M' + (x - 4) + ' ' + y + ' L' + (x - 1) + ' ' + (y + 3) + ' L' + (x + 4) + ' ' + (y - 3) + '" fill="none" stroke="' + c.bg + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>';
+        break;
+      default: // stop
+        out = '<g class="shape"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c.inactive + '"/>' +
+              '<path d="M' + (x - 4) + ' ' + y + ' L' + (x + 4) + ' ' + y + '" stroke="' + c.bg + '" stroke-width="2" stroke-linecap="round"/></g>';
+    }
+    if (ev.learn) {
+      out += '<circle class="learn" cx="' + (x + r) + '" cy="' + (y - r) + '" r="3.4" fill="' + c.warning + '" stroke="' + c.bg + '" stroke-width="1"/>';
+    }
+    return out;
+  }
+
+  function describe(ev) {
+    var kind = { start: "Attempt start", move: "Movement, not detected", detected: "Detected",
+                 blocked: "Blocked", success: "Terminal: database reached", stop: "Terminal: stopped" }[ev.kind];
+    var lines = ['<b>' + esc(kind) + '</b> <span class="m">· attempt ' + ev.attempt + ' · #' + (ev.i + 1) + '</span>'];
+    lines.push(esc(ev.title));
+    if (ev.learn) { lines.push('<span class="m">Q-value updated after this decision</span>'); }
+    return lines.join("<br>");
+  }
+
+  function build(args) {
+    var lanes = args.lanes || [];
+    var maxPos = 1;
+    lanes.forEach(function (l) { maxPos = Math.max(maxPos, l.events.length); });
+    var width = PAD * 2 + (maxPos - 1) * STEP;
+    var order = [];
+    var html = "";
+    if (args.legend !== false) {
+      var c = state.palette;
+      html += '<div class="legend">' +
+        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="' + c.card + '" stroke="' + c.secondary + '" stroke-width="2"/><circle cx="8" cy="8" r="2.5" fill="' + c.secondary + '"/></svg>Attempt start</span>' +
+        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="' + c.elevated + '" stroke="' + c.muted + '" stroke-width="1.5"/></svg>Movement, not detected</span>' +
+        '<span><svg width="16" height="16"><path d="M8 1 L15 8 L8 15 L1 8 Z" fill="' + c.error + '" fill-opacity=".85"/></svg>Detected</span>' +
+        '<span><svg width="16" height="16"><rect x="2" y="2" width="12" height="12" rx="2" fill="' + c.error + '"/></svg>Blocked</span>' +
+        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="' + c.success + '"/></svg>Terminal: database reached</span>' +
+        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="' + c.inactive + '"/></svg>Terminal: stopped</span>' +
+        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="4" fill="' + c.warning + '"/></svg>Q-value updated</span>' +
+        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="' + c.secondary + '" stroke-width="1.5"/></svg>Selected</span>' +
+        '</div>';
+    }
+    if (lanes.length === 0) {
+      html += '<div class="empty">No events match the filters.</div>';
+    } else {
+      html += '<div class="frame"><div class="scroll" id="scroll">';
+      html += '<div class="axis"><div class="row" style="min-height:0;border:none"><div class="head" style="cursor:default">Attempt</div>' +
+              '<div class="track"><svg width="' + width + '" height="30">';
+      for (var p = 0; p < maxPos; p++) {
+        var ax = PAD + p * STEP;
+        html += '<line x1="' + ax + '" x2="' + ax + '" y1="20" y2="26" stroke="' + state.palette.border_strong + '"/>' +
+                '<text x="' + ax + '" y="14" text-anchor="middle" fill="' + state.palette.subtle + '" font-size="11">' + (p === 0 ? "start" : p) + '</text>';
+      }
+      html += '<line x1="' + PAD + '" x2="' + (PAD + (maxPos - 1) * STEP) + '" y1="20" y2="20" stroke="' + state.palette.border_strong + '"/>';
+      html += '</svg></div></div></div>';
+
+      lanes.forEach(function (lane, li) {
+        var selectedHere = lane.events.some(function (e) { return e.i === state.selected; });
+        html += '<div class="row" data-lane="' + li + '">';
+        html += '<div class="head' + (selectedHere ? " active" : "") + '" role="button" tabindex="0" data-first="' + lane.events[0].i + '">' +
+                '<div class="t">Attempt ' + lane.attempt + '</div><div class="s">' + esc(lane.outcome) + '</div>' +
+                '<div class="s">Reward ' + esc(fmtReward(lane.reward)) + '</div></div>';
+        var w = PAD * 2 + Math.max(0, lane.events.length - 1) * STEP;
+        html += '<div class="track"><svg width="' + Math.max(w, 120) + '" height="' + LANE_H + '" data-lane="' + li + '">';
+        // connections between consecutive events
+        for (var k = 0; k + 1 < lane.events.length; k++) {
+          var a = lane.events[k], b = lane.events[k + 1];
+          var x1 = PAD + k * STEP, x2 = PAD + (k + 1) * STEP;
+          var stroke = state.palette.border_strong, dash = "", sw = 2;
+          if (b.kind === "blocked" || b.kind === "detected") { stroke = state.palette.error; dash = "5 4"; }
+          else if (selectedHere) { stroke = state.palette.secondary; sw = 2.4; }
+          html += '<line x1="' + x1 + '" y1="' + MID + '" x2="' + x2 + '" y2="' + MID + '" stroke="' + stroke +
+                  '" stroke-width="' + sw + '" stroke-dasharray="' + dash + '" stroke-linecap="round"/>';
+          html += '<path d="M' + (x1 + STEP / 2 - 3) + ' ' + (MID - 3) + ' L' + (x1 + STEP / 2 + 1) + ' ' + MID +
+                  ' L' + (x1 + STEP / 2 - 3) + ' ' + (MID + 3) + '" fill="none" stroke="' + stroke + '" stroke-width="1.4" stroke-linejoin="round"/>';
+        }
+        // halo for the selected event in this lane
+        html += '<circle class="halo" data-halo="1" cx="0" cy="0" r="15" fill="none" stroke="' + state.palette.secondary + '" stroke-width="1.6"/>';
+        html += '<circle class="halo" data-halo="2" cx="0" cy="0" r="15" fill="' + state.palette.secondary + '" fill-opacity=".08"/>';
+        lane.events.forEach(function (ev, pi) {
+          var x = PAD + pi * STEP;
+          order.push(ev.i);
+          html += '<g class="mk" tabindex="0" role="button" data-i="' + ev.i + '" data-x="' + x + '" aria-label="' +
+                  esc(describe(ev).replace(/<[^>]+>/g, " ")) + '">' +
+                  '<circle class="focus" cx="' + x + '" cy="' + MID + '" r="13"/>' +
+                  marker(ev, x, MID) + "</g>";
+        });
+        html += "</svg></div></div>";
+      });
+      html += "</div></div>";
+    }
+    html += '<div class="tip" id="tip"></div>';
+    root.innerHTML = html;
+    state.order = order;
+    state.lanes = lanes;
+  }
+
+  function placeSelection() {
+    var sel = state.selected;
+    document.querySelectorAll(".mk").forEach(function (g) {
+      var on = Number(g.getAttribute("data-i")) === sel;
+      g.setAttribute("aria-current", on ? "true" : "false");
+    });
+    document.querySelectorAll(".head").forEach(function (h) { h.classList.remove("active"); });
+    document.querySelectorAll("svg[data-lane]").forEach(function (svg) {
+      var lane = state.lanes[Number(svg.getAttribute("data-lane"))];
+      var here = lane.events.filter(function (e) { return e.i === sel; })[0];
+      svg.querySelectorAll("[data-halo]").forEach(function (h) {
+        if (here) {
+          var x = Number(svg.querySelector('.mk[data-i="' + sel + '"]').getAttribute("data-x"));
+          h.style.transform = "translate(" + x + "px," + MID + "px)";
+          h.classList.add("on");
+        } else {
+          h.classList.remove("on");
+        }
+      });
+      if (here) {
+        var head = svg.parentNode.previousSibling;
+        if (head && head.classList) { head.classList.add("active"); }
+        var scroll = document.getElementById("scroll");
+        var mk = svg.querySelector('.mk[data-i="' + sel + '"]');
+        if (scroll && mk) {
+          var sx = Number(mk.getAttribute("data-x")) - scroll.clientWidth / 2 + 150;
+          if (sx > scroll.scrollLeft + scroll.clientWidth - 120 || sx < scroll.scrollLeft - 40) {
+            scroll.scrollLeft = Math.max(0, sx);
+          }
+        }
+      }
+    });
+  }
+
+  function choose(i) {
+    send("streamlit:setComponentValue", { value: { index: i, nonce: Date.now() + Math.random() }, dataType: "json" });
+  }
+
+  function height() {
+    send("streamlit:setFrameHeight", { height: Math.ceil(document.body.scrollHeight) + 4 });
+  }
+
+  function showTip(g, ev) {
+    var tip = document.getElementById("tip");
+    var frame = root.querySelector(".frame") || root;
+    tip.innerHTML = describe(ev);
+    tip.style.display = "block";
+    var gr = g.getBoundingClientRect(), fr = frame.getBoundingClientRect();
+    tip.style.left = Math.max(4, Math.min(gr.left - fr.left + 12, fr.width - 290)) + "px";
+    tip.style.top = (gr.top - fr.top - 8 - tip.offsetHeight) + "px";
+    if (parseFloat(tip.style.top) < 0) { tip.style.top = (gr.bottom - fr.top + 8) + "px"; }
+  }
+
+  function findEvent(i) {
+    for (var l = 0; l < state.lanes.length; l++) {
+      for (var k = 0; k < state.lanes[l].events.length; k++) {
+        if (state.lanes[l].events[k].i === i) { return state.lanes[l].events[k]; }
+      }
+    }
+    return null;
+  }
+
+  root.addEventListener("click", function (e) {
+    var g = e.target.closest && e.target.closest(".mk");
+    if (g) { choose(Number(g.getAttribute("data-i"))); return; }
+    var h = e.target.closest && e.target.closest(".head[data-first]");
+    if (h) { choose(Number(h.getAttribute("data-first"))); }
+  });
+
+  root.addEventListener("keydown", function (e) {
+    var g = e.target.closest && e.target.closest(".mk");
+    var h = e.target.closest && e.target.closest(".head[data-first]");
+    if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(Number(h.getAttribute("data-first"))); return; }
+    if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(Number(g.getAttribute("data-i"))); return; }
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      var pos = state.order.indexOf(state.selected);
+      var next = state.order[Math.max(0, Math.min(state.order.length - 1, pos + (e.key === "ArrowRight" ? 1 : -1)))];
+      if (next !== undefined) { e.preventDefault(); choose(next); }
+    }
+  });
+
+  root.addEventListener("mouseover", function (e) {
+    var g = e.target.closest && e.target.closest(".mk");
+    if (g) { var ev = findEvent(Number(g.getAttribute("data-i"))); if (ev) { showTip(g, ev); } }
+  });
+  root.addEventListener("focusin", function (e) {
+    var g = e.target.closest && e.target.closest(".mk");
+    if (g) { var ev = findEvent(Number(g.getAttribute("data-i"))); if (ev) { showTip(g, ev); } }
+  });
+  root.addEventListener("mouseout", function (e) {
+    if (e.target.closest && e.target.closest(".mk")) { document.getElementById("tip").style.display = "none"; }
+  });
+
+  window.addEventListener("message", function (event) {
+    var data = event.data;
+    if (!data || data.type !== "streamlit:render") { return; }
+    var args = data.args || {};
+    applyPalette(args.palette);
+    state.selected = args.selected;
+    var key = JSON.stringify(args.lanes) + "|" + JSON.stringify(args.palette) + "|" + args.legend;
+    if (key !== state.key) {
+      state.key = key;
+      build(args);
+    }
+    placeSelection();
+    height();
+  });
+
+  send("streamlit:componentReady", { apiVersion: 1 });
+  height();
+})();
+</script>
+</body>
+</html>

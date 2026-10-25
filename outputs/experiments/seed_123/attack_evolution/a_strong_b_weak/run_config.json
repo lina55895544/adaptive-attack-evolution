@@ -1,0 +1,13 @@
+{
+  "scenario_name": "a_strong_b_weak",
+  "attempts": 50,
+  "seed": 123,
+  "max_steps": 10,
+  "learn": true,
+  "scenario_aware": true,
+  "alpha": 0.1,
+  "gamma": 0.95,
+  "source_q_table": "q_table.json",
+  "source_q_table_sha256": "c0f25f7a95975037ed24f2688d09aeefb2f37e702e6aadb47fd1e53651f121eb",
+  "evolved_q_table": "q_table_evolved.json"
+}

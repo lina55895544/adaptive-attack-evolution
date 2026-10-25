@@ -1,0 +1,19 @@
+held_out,policy,route_invariant,n_seeds,success_mean,success_sd,per_seed
+a_strong_b_weak,Q-learning (scenario-aware),False,3,86.9667,0.4041,87.40|86.90|86.60
+a_strong_b_weak,Q-learning (scenario-agnostic),False,3,76.9333,0.9074,77.90|76.80|76.10
+a_strong_b_weak,Random,False,3,86.9667,0.4041,87.40|86.90|86.60
+a_strong_b_weak,Fixed,False,3,76.9333,0.9074,77.90|76.80|76.10
+a_strong_b_weak,Always internal_server,False,3,76.9333,0.9074,77.90|76.80|76.10
+a_strong_b_weak,Always server_b,False,3,97.6667,0.4041,97.90|97.90|97.20
+b_strong_a_weak,Q-learning (scenario-aware),False,3,87.4,0.781,87.00|88.30|86.90
+b_strong_a_weak,Q-learning (scenario-agnostic),False,3,76.9333,0.9074,77.90|76.80|76.10
+b_strong_a_weak,Random,False,3,87.4,0.781,87.00|88.30|86.90
+b_strong_a_weak,Fixed,False,3,97.6667,0.4041,97.90|97.90|97.20
+b_strong_a_weak,Always internal_server,False,3,97.6667,0.4041,97.90|97.90|97.20
+b_strong_a_weak,Always server_b,False,3,76.9333,0.9074,77.90|76.80|76.10
+balanced,Q-learning (scenario-aware),True,3,89.6333,1.1719,90.50|90.10|88.30
+balanced,Q-learning (scenario-agnostic),True,3,89.6333,1.1719,90.50|90.10|88.30
+balanced,Random,True,3,89.6333,1.1719,90.50|90.10|88.30
+balanced,Fixed,True,3,89.6333,1.1719,90.50|90.10|88.30
+balanced,Always internal_server,True,3,89.6333,1.1719,90.50|90.10|88.30
+balanced,Always server_b,True,3,89.6333,1.1719,90.50|90.10|88.30

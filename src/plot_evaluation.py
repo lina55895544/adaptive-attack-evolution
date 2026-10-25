@@ -1,210 +1,77 @@
+"""Bar charts comparing policies on each scenario, read from evaluation CSV.
 
-import pandas as pd
-import matplotlib.pyplot as plt
+Usage: python -m src.plot_evaluation [evaluation_results.csv] [output_dir]
+"""
+
+import sys
 from pathlib import Path
 
-results = pd.read_csv("outputs/evaluation/evaluation_results.csv")
+import matplotlib
 
-output_dir = Path("outputs/evaluation")
-output_dir.mkdir(parents=True, exist_ok=True)
+matplotlib.use("Agg")  # headless: plots are written to files
 
-success_data = results.pivot(
-    index="scenario",
-    columns="policy",
-    values="success_rate"
-)
-
-success_data = success_data[
-    ["Random", "Fixed", "Q-learning"]
-]
-
-success_data = success_data.rename(index={
-    "a_very_strong": "Sensor A Strong",
-    "b_very_strong": "Sensor B Strong",
-    "weak_both": "Both Sensors Weak",
-    "tightening": "Adaptive Defense",
-})
-
-success_data.plot(
-    kind="bar",
-    figsize=(11, 6)
-)
-
-plt.title("Attack Success Rate by Strategy and Scenario")
-plt.xlabel("Testing Scenario")
-plt.ylabel("Success Rate (%)")
-plt.ylim(0, 105)
-plt.xticks(rotation=15)
-plt.legend(title="Strategy")
-plt.tight_layout()
-
-plt.savefig(
-    output_dir / "success_rate_comparison.png",
-    dpi=300
-)
-
-plt.close()
-
-print("Success rate graph saved successfully!")
+import matplotlib.pyplot as plt
+import pandas as pd
 
 
+DEFAULT_INPUT = "outputs/experiments/seed_42/evaluation_held_out/evaluation_results.csv"
+DEFAULT_OUTPUT = "outputs/experiments/seed_42/evaluation_held_out/plots"
 
-reward_data = results.pivot(
-    index="scenario",
-    columns="policy",
-    values="average_reward"
-)
+POLICY_ORDER = ["Random", "Fixed", "Q-learning", "Q-learning (agnostic)"]
 
-reward_data = reward_data[
-    ["Random", "Fixed", "Q-learning"]
-]
-
-reward_data = reward_data.rename(index={
-    "a_very_strong": "Sensor A Strong",
-    "b_very_strong": "Sensor B Strong",
-    "weak_both": "Both Sensors Weak",
-    "tightening": "Adaptive Defense",
-})
-
-reward_data.plot(
-    kind="bar",
-    figsize=(11, 6)
-)
-
-plt.title("Average Reward by Strategy and Scenario")
-plt.xlabel("Testing Scenario")
-plt.ylabel("Average Reward")
-plt.xticks(rotation=15)
-plt.legend(title="Strategy")
-plt.tight_layout()
-
-plt.savefig(
-    output_dir / "average_reward_comparison.png",
-    dpi=300
-)
-
-plt.close()
-
-print("Average reward graph saved successfully!")
+METRICS = {
+    "success_rate": ("Success Rate by Strategy and Scenario", "Success Rate (%)"),
+    "average_reward": ("Average Reward by Strategy and Scenario", "Average Reward"),
+    "average_steps": ("Average Steps by Strategy and Scenario", "Average Steps"),
+    "detection_count": ("Detection Events by Strategy and Scenario", "Detection Events"),
+    "blocked_termination_rate": (
+        "Blocked Episodes by Strategy and Scenario",
+        "Blocked Episodes (%)",
+    ),
+}
 
 
+def plot_evaluation(input_path=DEFAULT_INPUT, output_dir=DEFAULT_OUTPUT):
+    input_path = Path(input_path)
+    if not input_path.is_file():
+        raise FileNotFoundError(
+            f"Evaluation results not found: {input_path}. "
+            "Run python -m src.evaluate_agent first."
+        )
 
-detection_data = results.pivot(
-    index="scenario",
-    columns="policy",
-    values="detection_count"
-)
+    results = pd.read_csv(input_path)
+    output_path = Path(output_dir)
+    output_path.mkdir(parents=True, exist_ok=True)
 
-detection_data = detection_data[
-    ["Random", "Fixed", "Q-learning"]
-]
+    policies = [p for p in POLICY_ORDER if p in set(results["policy"])]
+    saved = []
 
-detection_data = detection_data.rename(index={
-    "a_very_strong": "Sensor A Strong",
-    "b_very_strong": "Sensor B Strong",
-    "weak_both": "Both Sensors Weak",
-    "tightening": "Adaptive Defense",
-})
+    for metric, (title, ylabel) in METRICS.items():
+        data = results.pivot(
+            index="scenario", columns="policy", values=metric
+        )[policies]
 
-detection_data.plot(
-    kind="bar",
-    figsize=(11, 6)
-)
+        ax = data.plot(kind="bar", figsize=(11, 6))
+        ax.set_title(title)
+        ax.set_xlabel("Held-out Scenario")
+        ax.set_ylabel(ylabel)
+        ax.legend(title="Strategy")
+        plt.xticks(rotation=15)
+        plt.tight_layout()
 
-plt.title("Detection Events by Strategy and Scenario")
-plt.xlabel("Testing Scenario")
-plt.ylabel("Number of Detection Events")
-plt.xticks(rotation=15)
-plt.legend(title="Strategy")
-plt.tight_layout()
+        file_path = output_path / f"{metric}_comparison.png"
+        plt.savefig(file_path, dpi=150)
+        plt.close()
+        saved.append(file_path)
 
-plt.savefig(
-    output_dir / "detection_count_comparison.png",
-    dpi=300
-)
-
-plt.close()
-
-print("Detection count graph saved successfully!")
+    return saved
 
 
-
-blocked_data = results.pivot(
-    index="scenario",
-    columns="policy",
-    values="blocked_termination_rate"
-)
-
-blocked_data = blocked_data[
-    ["Random", "Fixed", "Q-learning"]
-]
-
-blocked_data = blocked_data.rename(index={
-    "a_very_strong": "Sensor A Strong",
-    "b_very_strong": "Sensor B Strong",
-    "weak_both": "Both Sensors Weak",
-    "tightening": "Adaptive Defense",
-})
-
-blocked_data.plot(
-    kind="bar",
-    figsize=(11, 6)
-)
-
-plt.title("Blocked Termination Rate by Strategy and Scenario")
-plt.xlabel("Testing Scenario")
-plt.ylabel("Blocked Termination Rate (%)")
-plt.ylim(0, 100)
-plt.xticks(rotation=15)
-plt.legend(title="Strategy")
-plt.tight_layout()
-
-plt.savefig(
-    output_dir / "blocked_termination_comparison.png",
-    dpi=300
-)
-
-plt.close()
-
-print("Blocked termination graph saved successfully!")
-
-
-
-steps_data = results.pivot(
-    index="scenario",
-    columns="policy",
-    values="average_steps"
-)
-
-steps_data = steps_data[
-    ["Random", "Fixed", "Q-learning"]
-]
-
-steps_data = steps_data.rename(index={
-    "a_very_strong": "Sensor A Strong",
-    "b_very_strong": "Sensor B Strong",
-    "weak_both": "Both Sensors Weak",
-    "tightening": "Adaptive Defense",
-})
-
-steps_data.plot(
-    kind="bar",
-    figsize=(11, 6)
-)
-
-plt.title("Average Steps by Strategy and Scenario")
-plt.xlabel("Testing Scenario")
-plt.ylabel("Average Steps per Episode")
-plt.ylim(0, 5)
-plt.xticks(rotation=15)
-plt.legend(title="Strategy")
-plt.tight_layout()
-
-plt.savefig(
-    output_dir / "average_steps_comparison.png",
-    dpi=300
-)
-
-plt.close()
-
-print("Average steps graph saved successfully!")
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    paths = plot_evaluation(
+        args[0] if len(args) > 0 else DEFAULT_INPUT,
+        args[1] if len(args) > 1 else DEFAULT_OUTPUT,
+    )
+    for path in paths:
+        print(f"Saved {path}")

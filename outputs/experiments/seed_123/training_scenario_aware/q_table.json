@@ -1,0 +1,242 @@
+[
+  {
+    "state": [
+      "a_strong_b_weak",
+      "attacker",
+      "NONE",
+      0
+    ],
+    "action": "internet",
+    "value": 11.565086694335616
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "internal_server",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 9.916752007598028
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "internal_server",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 7.1645371589
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "internet",
+      "NOT_DETECTED",
+      1
+    ],
+    "action": "web_server",
+    "value": 11.193088659083074
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "server_b",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.94330847271948
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "server_b",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.99999999982517
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "internal_server",
+    "value": 4.994857035524041
+  },
+  {
+    "state": [
+      "a_strong_b_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "server_b",
+    "value": 10.698556313719674
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "attacker",
+      "NONE",
+      0
+    ],
+    "action": "internet",
+    "value": 11.532933758560345
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "internal_server",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.799271960054591
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "internal_server",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.999999999950624
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "internet",
+      "NOT_DETECTED",
+      1
+    ],
+    "action": "web_server",
+    "value": 11.137637046208106
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "server_b",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.122569126154403
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "server_b",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 6.738374621
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "internal_server",
+    "value": 10.887540822504535
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "server_b",
+    "value": 4.256336877345317
+  },
+  {
+    "state": [
+      "balanced",
+      "attacker",
+      "NONE",
+      0
+    ],
+    "action": "internet",
+    "value": 9.871725665856816
+  },
+  {
+    "state": [
+      "balanced",
+      "internal_server",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 9.662656799503738
+  },
+  {
+    "state": [
+      "balanced",
+      "internal_server",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 7.893275098709
+  },
+  {
+    "state": [
+      "balanced",
+      "internet",
+      "NOT_DETECTED",
+      1
+    ],
+    "action": "web_server",
+    "value": 8.933502702680437
+  },
+  {
+    "state": [
+      "balanced",
+      "server_b",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.999968030464423
+  },
+  {
+    "state": [
+      "balanced",
+      "server_b",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.999998140979912
+  },
+  {
+    "state": [
+      "balanced",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "internal_server",
+    "value": 5.935944628291313
+  },
+  {
+    "state": [
+      "balanced",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "server_b",
+    "value": 8.099852128891348
+  }
+]

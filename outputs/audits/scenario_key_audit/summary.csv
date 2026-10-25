@@ -1,0 +1,6 @@
+scenario,role,table_has_scenario_keys,decisions,decisions_with_key_in_table,decisions_all_zero,decisions_tied_maximum,episodes,episodes_identical_choices,q_learning_success_pct,random_success_pct,distinct_state_keys
+a_very_strong,held-out,False,3749,0,3749,1000,1000,1000,74.9,74.9,7
+b_very_strong,held-out,False,3730,0,3730,1000,1000,1000,73.0,73.0,7
+weak_both,held-out,False,3995,0,3995,1000,1000,1000,99.5,99.5,7
+tightening,held-out,False,3926,0,3926,1000,1000,1000,92.6,92.6,7
+a_strong_b_weak,training (control),True,3979,3979,0,0,1000,485,97.9,87.4,5

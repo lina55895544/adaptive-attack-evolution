@@ -1,66 +1,56 @@
-
-
-
 import csv
+import tempfile
+import unittest
 from pathlib import Path
 
-from src.baseline_policy import RandomBaselinePolicy, FixedBaselinePolicy
-from src.evaluate_agent import evaluate_policy
+from src.evaluate_agent import TEST_SCENARIOS, run_full_evaluation
 from src.q_learning_agent import QLearningAgent
+from src.scenarios import TEST_SCENARIOS as HELD_OUT
 
-SCENARIOS = [
-    "a_very_strong",
-    "b_very_strong",
-    "weak_both",
-    "tightening",
-]
 
-SEEDS = [42, 123, 2026]
-EPISODES = 100
+TRAINED_TABLE = "outputs/training_multiscenario/q_table.json"
 
-agent = QLearningAgent(seed=42)
-agent.load("outputs/training_multiscenario/q_table.json")
 
-output_dir = Path("outputs/unseen_scenario_evaluation")
-output_dir.mkdir(parents=True, exist_ok=True)
+class TestHeldOutScenarios(unittest.TestCase):
 
-rows = []
+    def test_evaluation_uses_held_out_scenarios(self):
+        self.assertEqual(set(TEST_SCENARIOS), set(HELD_OUT))
 
-for scenario in SCENARIOS:
-    for seed in SEEDS:
-        policies = {
-            "Q-learning": agent,
-            "Random": RandomBaselinePolicy(seed=seed),
-            "Fixed": FixedBaselinePolicy(),
-        }
+    def test_held_out_scenarios_are_not_training_scenarios(self):
+        from src.scenarios import TRAIN_SCENARIOS
 
-        for policy_name, policy in policies.items():
-            metrics = evaluate_policy(
-                policy,
-                scenario_name=scenario,
-                episodes=EPISODES,
-                seed=seed,
+        self.assertFalse(set(TEST_SCENARIOS) & set(TRAIN_SCENARIOS))
+
+    def test_scenario_aware_table_has_no_held_out_entries(self):
+        # With scenario-aware keys, held-out scenarios have no learned values,
+        # so the scenario-aware policy falls back to uniform tie-breaking.
+        agent = QLearningAgent(seed=42)
+        agent.load(TRAINED_TABLE)
+
+        trained_scenarios = {key[0][0] for key in agent.q_table}
+
+        self.assertFalse(trained_scenarios & set(TEST_SCENARIOS))
+
+    def test_full_evaluation_covers_every_held_out_scenario(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            run_full_evaluation(
+                q_table_path=TRAINED_TABLE,
+                output_dir=temp_dir,
+                episodes=3,
+                seed=123,
             )
 
-            row = {
-                "scenario": scenario,
-                "seed": seed,
-                "policy": policy_name,
-                **metrics,
-            }
-            rows.append(row)
+            with (Path(temp_dir) / "evaluation_results.csv").open(
+                encoding="utf-8", newline=""
+            ) as file:
+                rows = list(csv.DictReader(file))
 
-            print(
-                f"{scenario} | seed={seed} | {policy_name} | "
-                f"success={metrics['success_rate']}%"
-            )
+        self.assertEqual(
+            {row["scenario"] for row in rows},
+            set(TEST_SCENARIOS),
+        )
+        self.assertTrue(all(row["seed"] == "123" for row in rows))
 
-output_file = output_dir / "results.csv"
 
-with output_file.open("w", newline="", encoding="utf-8") as file:
-    writer = csv.DictWriter(file, fieldnames=rows[0].keys())
-    writer.writeheader()
-    writer.writerows(rows)
-
-print(f"\nResults saved to {output_file}")
-print(f"Total evaluations: {len(rows)}")
+if __name__ == "__main__":
+    unittest.main()

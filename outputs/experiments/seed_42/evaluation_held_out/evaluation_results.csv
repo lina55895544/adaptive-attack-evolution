@@ -1,0 +1,17 @@
+scenario,policy,episodes,seed,success_rate,average_reward,average_steps,detection_count,blocked_termination_rate
+a_very_strong,Q-learning,1000,42,74.9,8.963,3.749,636,25.1
+a_very_strong,Q-learning (agnostic),1000,42,94.89999999999999,12.563,3.949,336,5.1
+a_very_strong,Random,1000,42,74.9,8.963,3.749,636,25.1
+a_very_strong,Fixed,1000,42,52.900000000000006,5.053,3.529,941,47.099999999999994
+b_very_strong,Q-learning,1000,42,73.0,8.642,3.73,654,27.0
+b_very_strong,Q-learning (agnostic),1000,42,52.900000000000006,5.053,3.529,941,47.099999999999994
+b_very_strong,Random,1000,42,73.0,8.642,3.73,654,27.0
+b_very_strong,Fixed,1000,42,94.89999999999999,12.563,3.949,336,5.1
+weak_both,Q-learning,1000,42,99.5,13.753,3.995,86,0.5
+weak_both,Q-learning (agnostic),1000,42,99.5,13.753,3.995,86,0.5
+weak_both,Random,1000,42,99.5,13.753,3.995,86,0.5
+weak_both,Fixed,1000,42,99.5,13.753,3.995,86,0.5
+tightening,Q-learning,1000,42,92.60000000000001,12.138,3.926,376,7.3999999999999995
+tightening,Q-learning (agnostic),1000,42,92.60000000000001,12.138,3.926,376,7.3999999999999995
+tightening,Random,1000,42,92.60000000000001,12.138,3.926,376,7.3999999999999995
+tightening,Fixed,1000,42,92.60000000000001,12.138,3.926,376,7.3999999999999995

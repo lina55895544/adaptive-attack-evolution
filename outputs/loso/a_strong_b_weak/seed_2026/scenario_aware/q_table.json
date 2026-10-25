@@ -1,0 +1,162 @@
+[
+  {
+    "state": [
+      "b_strong_a_weak",
+      "attacker",
+      "NONE",
+      0
+    ],
+    "action": "internet",
+    "value": 11.932170643255624
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "internal_server",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.985589774404987
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "internal_server",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.999999999999993
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "internet",
+      "NOT_DETECTED",
+      1
+    ],
+    "action": "web_server",
+    "value": 11.509589100125947
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "server_b",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.799271960054591
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "server_b",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 8.48355282995429
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "internal_server",
+    "value": 11.059110330000781
+  },
+  {
+    "state": [
+      "b_strong_a_weak",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "server_b",
+    "value": 6.18315510517689
+  },
+  {
+    "state": [
+      "balanced",
+      "attacker",
+      "NONE",
+      0
+    ],
+    "action": "internet",
+    "value": 10.084419506499344
+  },
+  {
+    "state": [
+      "balanced",
+      "internal_server",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.999675360680264
+  },
+  {
+    "state": [
+      "balanced",
+      "internal_server",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.99999849419373
+  },
+  {
+    "state": [
+      "balanced",
+      "internet",
+      "NOT_DETECTED",
+      1
+    ],
+    "action": "web_server",
+    "value": 9.744918121274521
+  },
+  {
+    "state": [
+      "balanced",
+      "server_b",
+      "DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.998722830622611
+  },
+  {
+    "state": [
+      "balanced",
+      "server_b",
+      "NOT_DETECTED",
+      3
+    ],
+    "action": "database",
+    "value": 10.9999083122674
+  },
+  {
+    "state": [
+      "balanced",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "internal_server",
+    "value": 5.656705097461685
+  },
+  {
+    "state": [
+      "balanced",
+      "web_server",
+      "NOT_DETECTED",
+      2
+    ],
+    "action": "server_b",
+    "value": 8.907028322834984
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "episodes": 1000,
+  "max_steps": 10,
+  "seed": 123,
+  "scenario_name": "all",
+  "training_scenarios": [
+    "a_strong_b_weak",
+    "b_strong_a_weak"
+  ],
+  "scenario_aware": false,
+  "alpha": 0.1,
+  "gamma": 0.95,
+  "q_table_entries": 8
+}

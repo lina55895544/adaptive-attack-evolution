@@ -1,0 +1,73 @@
+held_out,train_seed,comparison,difference_pct_points,standard_error,route_invariant
+a_strong_b_weak,42,Q-learning (scenario-agnostic) minus Random,-9.5,0.9277,False
+a_strong_b_weak,42,Q-learning (scenario-aware) minus Random,0.0,0.0,False
+a_strong_b_weak,42,Q-learning (scenario-agnostic) minus Fixed,0.0,0.0,False
+a_strong_b_weak,42,Q-learning (scenario-aware) minus Fixed,9.5,0.9277,False
+a_strong_b_weak,42,Q-learning (scenario-agnostic) minus Always internal_server,0.0,0.0,False
+a_strong_b_weak,42,Q-learning (scenario-aware) minus Always internal_server,9.5,0.9277,False
+a_strong_b_weak,42,Q-learning (scenario-agnostic) minus Always server_b,-20.0,1.2655,False
+a_strong_b_weak,42,Q-learning (scenario-aware) minus Always server_b,-10.5,0.9699,False
+a_strong_b_weak,123,Q-learning (scenario-agnostic) minus Random,-10.1,0.9534,False
+a_strong_b_weak,123,Q-learning (scenario-aware) minus Random,0.0,0.0,False
+a_strong_b_weak,123,Q-learning (scenario-agnostic) minus Fixed,0.0,0.0,False
+a_strong_b_weak,123,Q-learning (scenario-aware) minus Fixed,10.1,0.9534,False
+a_strong_b_weak,123,Q-learning (scenario-agnostic) minus Always internal_server,0.0,0.0,False
+a_strong_b_weak,123,Q-learning (scenario-aware) minus Always internal_server,10.1,0.9534,False
+a_strong_b_weak,123,Q-learning (scenario-agnostic) minus Always server_b,-21.1,1.2909,False
+a_strong_b_weak,123,Q-learning (scenario-aware) minus Always server_b,-11.0,0.9899,False
+a_strong_b_weak,2026,Q-learning (scenario-agnostic) minus Random,-10.5,0.9699,False
+a_strong_b_weak,2026,Q-learning (scenario-aware) minus Random,0.0,0.0,False
+a_strong_b_weak,2026,Q-learning (scenario-agnostic) minus Fixed,0.0,0.0,False
+a_strong_b_weak,2026,Q-learning (scenario-aware) minus Fixed,10.5,0.9699,False
+a_strong_b_weak,2026,Q-learning (scenario-agnostic) minus Always internal_server,0.0,0.0,False
+a_strong_b_weak,2026,Q-learning (scenario-aware) minus Always internal_server,10.5,0.9699,False
+a_strong_b_weak,2026,Q-learning (scenario-agnostic) minus Always server_b,-21.1,1.2909,False
+a_strong_b_weak,2026,Q-learning (scenario-aware) minus Always server_b,-10.6,0.974,False
+b_strong_a_weak,42,Q-learning (scenario-agnostic) minus Random,-9.1,0.91,False
+b_strong_a_weak,42,Q-learning (scenario-aware) minus Random,0.0,0.0,False
+b_strong_a_weak,42,Q-learning (scenario-agnostic) minus Fixed,-20.0,1.2655,False
+b_strong_a_weak,42,Q-learning (scenario-aware) minus Fixed,-10.9,0.986,False
+b_strong_a_weak,42,Q-learning (scenario-agnostic) minus Always internal_server,-20.0,1.2655,False
+b_strong_a_weak,42,Q-learning (scenario-aware) minus Always internal_server,-10.9,0.986,False
+b_strong_a_weak,42,Q-learning (scenario-agnostic) minus Always server_b,0.0,0.0,False
+b_strong_a_weak,42,Q-learning (scenario-aware) minus Always server_b,9.1,0.91,False
+b_strong_a_weak,123,Q-learning (scenario-agnostic) minus Random,-11.5,1.0093,False
+b_strong_a_weak,123,Q-learning (scenario-aware) minus Random,0.0,0.0,False
+b_strong_a_weak,123,Q-learning (scenario-agnostic) minus Fixed,-21.1,1.2909,False
+b_strong_a_weak,123,Q-learning (scenario-aware) minus Fixed,-9.6,0.932,False
+b_strong_a_weak,123,Q-learning (scenario-agnostic) minus Always internal_server,-21.1,1.2909,False
+b_strong_a_weak,123,Q-learning (scenario-aware) minus Always internal_server,-9.6,0.932,False
+b_strong_a_weak,123,Q-learning (scenario-agnostic) minus Always server_b,0.0,0.0,False
+b_strong_a_weak,123,Q-learning (scenario-aware) minus Always server_b,11.5,1.0093,False
+b_strong_a_weak,2026,Q-learning (scenario-agnostic) minus Random,-10.8,0.982,False
+b_strong_a_weak,2026,Q-learning (scenario-aware) minus Random,0.0,0.0,False
+b_strong_a_weak,2026,Q-learning (scenario-agnostic) minus Fixed,-21.1,1.2909,False
+b_strong_a_weak,2026,Q-learning (scenario-aware) minus Fixed,-10.3,0.9617,False
+b_strong_a_weak,2026,Q-learning (scenario-agnostic) minus Always internal_server,-21.1,1.2909,False
+b_strong_a_weak,2026,Q-learning (scenario-aware) minus Always internal_server,-10.3,0.9617,False
+b_strong_a_weak,2026,Q-learning (scenario-agnostic) minus Always server_b,0.0,0.0,False
+b_strong_a_weak,2026,Q-learning (scenario-aware) minus Always server_b,10.8,0.982,False
+balanced,42,Q-learning (scenario-agnostic) minus Random,0.0,0.0,True
+balanced,42,Q-learning (scenario-aware) minus Random,0.0,0.0,True
+balanced,42,Q-learning (scenario-agnostic) minus Fixed,0.0,0.0,True
+balanced,42,Q-learning (scenario-aware) minus Fixed,0.0,0.0,True
+balanced,42,Q-learning (scenario-agnostic) minus Always internal_server,0.0,0.0,True
+balanced,42,Q-learning (scenario-aware) minus Always internal_server,0.0,0.0,True
+balanced,42,Q-learning (scenario-agnostic) minus Always server_b,0.0,0.0,True
+balanced,42,Q-learning (scenario-aware) minus Always server_b,0.0,0.0,True
+balanced,123,Q-learning (scenario-agnostic) minus Random,0.0,0.0,True
+balanced,123,Q-learning (scenario-aware) minus Random,0.0,0.0,True
+balanced,123,Q-learning (scenario-agnostic) minus Fixed,0.0,0.0,True
+balanced,123,Q-learning (scenario-aware) minus Fixed,0.0,0.0,True
+balanced,123,Q-learning (scenario-agnostic) minus Always internal_server,0.0,0.0,True
+balanced,123,Q-learning (scenario-aware) minus Always internal_server,0.0,0.0,True
+balanced,123,Q-learning (scenario-agnostic) minus Always server_b,0.0,0.0,True
+balanced,123,Q-learning (scenario-aware) minus Always server_b,0.0,0.0,True
+balanced,2026,Q-learning (scenario-agnostic) minus Random,0.0,0.0,True
+balanced,2026,Q-learning (scenario-aware) minus Random,0.0,0.0,True
+balanced,2026,Q-learning (scenario-agnostic) minus Fixed,0.0,0.0,True
+balanced,2026,Q-learning (scenario-aware) minus Fixed,0.0,0.0,True
+balanced,2026,Q-learning (scenario-agnostic) minus Always internal_server,0.0,0.0,True
+balanced,2026,Q-learning (scenario-aware) minus Always internal_server,0.0,0.0,True
+balanced,2026,Q-learning (scenario-agnostic) minus Always server_b,0.0,0.0,True
+balanced,2026,Q-learning (scenario-aware) minus Always server_b,0.0,0.0,True

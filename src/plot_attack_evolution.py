@@ -1,92 +1,93 @@
+"""Charts for one attack-evolution run, read from attempt_log.csv.
+
+Usage: python -m src.plot_attack_evolution [attempt_log.csv] [output_dir]
+"""
 
 import csv
+import sys
 from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")  # headless: plots are written to files
 
 import matplotlib.pyplot as plt
 
 
-input_path = Path("outputs/attack_evolution/attempt_log.csv")
-output_dir = Path("outputs/attack_evolution")
-output_dir.mkdir(parents=True, exist_ok=True)
+DEFAULT_INPUT = "outputs/experiments/seed_42/attack_evolution/a_strong_b_weak/attempt_log.csv"
 
-if not input_path.exists():
-    raise FileNotFoundError(f"Results file not found: {input_path}")
+OUTCOME_CODES = {"BLOCKED": 0, "DETECTED": 1, "NOT_DETECTED": 2}
 
-with input_path.open("r", newline="", encoding="utf-8") as file:
-    rows = list(csv.DictReader(file))
 
-# Keep the route-choice event for each attempt.
-route_rows = [
-    row for row in rows
-    if row["from_node"] == "web_server"
-]
+def plot_attack_evolution(input_path=DEFAULT_INPUT, output_dir=None):
+    input_path = Path(input_path)
+    if not input_path.is_file():
+        raise FileNotFoundError(
+            f"Attempt log not found: {input_path}. "
+            "Run python -m src.attack_evolution first."
+        )
 
-if not route_rows:
-    raise ValueError("No route-choice records found in the CSV.")
+    output_dir = Path(output_dir) if output_dir else input_path.parent
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-attempts = [int(row["attempt"]) for row in route_rows]
-routes = [row["to_node"] for row in route_rows]
-outcomes = [row["outcome"] for row in route_rows]
-q_values = [
-    float(row["selected_q_before"])
-    if row["selected_q_before"] else 0.0
-    for row in route_rows
-]
+    with input_path.open("r", newline="", encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
 
-# Chart 1: route choices across attempts.
-plt.figure(figsize=(10, 5))
-route_y = [
-    1 if route == "server_b" else 0
-    for route in routes
-]
-plt.step(attempts, route_y, where="mid", marker="o")
-plt.yticks([0, 1], ["internal_server", "server_b"])
-plt.xticks(attempts)
-plt.xlabel("Attempt")
-plt.ylabel("Selected route")
-plt.title("Route Selection Across Attempts")
-plt.grid(True, alpha=0.3)
-plt.tight_layout()
-plt.savefig(output_dir / "route_selection.png", dpi=150)
-plt.close()
+    route_rows = [row for row in rows if row["from_node"] == "web_server"]
+    if not route_rows:
+        raise ValueError("No route-choice records found in the attempt log.")
 
-# Chart 2: Q value of the route selected before each attempt.
-plt.figure(figsize=(10, 5))
-plt.plot(attempts, q_values, marker="o")
-plt.xticks(attempts)
-plt.xlabel("Attempt")
-plt.ylabel("Selected route Q value before decision")
-plt.title("Selected Route Q Value Across Attempts")
-plt.grid(True, alpha=0.3)
-plt.tight_layout()
-plt.savefig(output_dir / "selected_q_values.png", dpi=150)
-plt.close()
+    attempts = [int(row["attempt"]) for row in route_rows]
+    routes = [row["to_node"] for row in route_rows]
+    outcomes = [row["outcome"] for row in route_rows]
+    selected_q = [float(row["selected_q_before"]) for row in route_rows]
+    saved = []
 
-# Chart 3: defense outcome for each route choice.
-outcome_codes = {
-    "BLOCKED": 0,
-    "DETECTED": 1,
-    "NOT_DETECTED": 2,
-}
-plt.figure(figsize=(10, 5))
-plt.scatter(
-    attempts,
-    [outcome_codes.get(outcome, -1) for outcome in outcomes],
-)
-plt.yticks(
-    [0, 1, 2],
-    ["BLOCKED", "DETECTED", "NOT_DETECTED"],
-)
-plt.xticks(attempts)
-plt.xlabel("Attempt")
-plt.ylabel("Defense outcome")
-plt.title("Defense Outcome Across Attempts")
-plt.grid(True, alpha=0.3)
-plt.tight_layout()
-plt.savefig(output_dir / "defense_outcomes.png", dpi=150)
-plt.close()
+    def finish(name):
+        path = output_dir / name
+        plt.tight_layout()
+        plt.savefig(path, dpi=150)
+        plt.close()
+        saved.append(path)
 
-print("Charts created:")
-print(output_dir / "route_selection.png")
-print(output_dir / "selected_q_values.png")
-print(output_dir / "defense_outcomes.png")
+    plt.figure(figsize=(10, 5))
+    plt.step(attempts, [1 if r == "server_b" else 0 for r in routes], where="mid", marker="o")
+    plt.yticks([0, 1], ["internal_server", "server_b"])
+    plt.xlabel("Attempt")
+    plt.ylabel("Chosen route")
+    plt.title("Route Choice Across Attempts")
+    plt.grid(True, alpha=0.3)
+    finish("route_selection.png")
+
+    plt.figure(figsize=(10, 5))
+    plt.plot(attempts, selected_q, marker="o")
+    plt.xlabel("Attempt")
+    plt.ylabel("Q-value of chosen route before decision")
+    plt.title("Chosen Route Q-value Across Attempts")
+    plt.grid(True, alpha=0.3)
+    finish("selected_q_values.png")
+
+    plt.figure(figsize=(10, 5))
+    plt.scatter(attempts, [OUTCOME_CODES.get(o, -1) for o in outcomes])
+    plt.yticks([0, 1, 2], ["BLOCKED", "DETECTED", "NOT_DETECTED"])
+    plt.xlabel("Attempt")
+    plt.ylabel("Defense outcome of route transition")
+    plt.title("Defense Outcome Across Attempts")
+    plt.grid(True, alpha=0.3)
+    finish("defense_outcomes.png")
+
+    return saved
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    paths = plot_attack_evolution(
+        args[0] if args else DEFAULT_INPUT,
+        args[1] if len(args) > 1 else None,
+    )
+    for path in paths:
+        print(f"Saved {path}")
+
+
+if __name__ == "__main__":
+    main()

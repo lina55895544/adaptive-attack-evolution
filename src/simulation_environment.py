@@ -12,6 +12,7 @@ class SimulationState:
     episode_status: str
     steps: int
     scenario_name: str = "balanced"
+    terminal_reason: str = ""
 
 
 class SimulationEnvironment:
@@ -36,6 +37,7 @@ class SimulationEnvironment:
             episode_status="active",
             steps=0,
             scenario_name=self.scenario_name,
+            terminal_reason="",
         )
         return self.state
 
@@ -77,12 +79,19 @@ class SimulationEnvironment:
 
         self.state.previous_outcome = result.outcome.value
 
-        if (
-            not result.transition_allowed
-            or next_node == "database"
-            or not self.graph.successors(self.state.current_node)
-            or self.state.steps >= self.max_steps
-        ):
-            self.state.episode_status = "terminated"
+        # A BLOCKED transition leaves current_node unchanged, so the
+        # destination never enters the state. The attempt ends there.
+        if not result.transition_allowed:
+            self._terminate("blocked")
+        elif next_node == "database":
+            self._terminate("reached_database")
+        elif not self.graph.successors(self.state.current_node):
+            self._terminate("dead_end")
+        elif self.state.steps >= self.max_steps:
+            self._terminate("max_steps")
 
         return self.state, result
+
+    def _terminate(self, reason):
+        self.state.episode_status = "terminated"
+        self.state.terminal_reason = reason

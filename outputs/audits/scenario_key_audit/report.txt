@@ -1,0 +1,8 @@
+Table: outputs/training_multiscenario/q_table.json
+Entries: 24; entries per scenario name in keys: {'a_strong_b_weak': 8, 'b_strong_a_weak': 8, 'balanced': 8}
+
+a_very_strong (held-out): table has its keys = False; decisions with key in table 0/3749; all-zero 3749; tied max 1000; episodes with identical choices to Random 1000/1000; success Q-learning 74.9% vs Random 74.9%
+b_very_strong (held-out): table has its keys = False; decisions with key in table 0/3730; all-zero 3730; tied max 1000; episodes with identical choices to Random 1000/1000; success Q-learning 73.0% vs Random 73.0%
+weak_both (held-out): table has its keys = False; decisions with key in table 0/3995; all-zero 3995; tied max 1000; episodes with identical choices to Random 1000/1000; success Q-learning 99.5% vs Random 99.5%
+tightening (held-out): table has its keys = False; decisions with key in table 0/3926; all-zero 3926; tied max 1000; episodes with identical choices to Random 1000/1000; success Q-learning 92.6% vs Random 92.6%
+a_strong_b_weak (training (control)): table has its keys = True; decisions with key in table 3979/3979; all-zero 0; tied max 0; episodes with identical choices to Random 485/1000; success Q-learning 97.9% vs Random 87.4%

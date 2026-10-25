@@ -1,6 +1,17 @@
 
 def calculate_metrics(episode_results, event_records):
-    """Calculate performance metrics for simulation episodes."""
+    """Calculate performance metrics for simulation episodes.
+
+    Units:
+    - success_rate: percent of episodes whose final node is the database.
+    - average_reward: mean total reward per episode (reward units).
+    - average_steps: mean number of attempted transitions per episode.
+    - detection_count: number of transitions (events) with ``detected``
+      True, counting both DETECTED and BLOCKED outcomes. This is a count
+      of events, not of episodes.
+    - blocked_termination_rate: percent of episodes ended by a BLOCKED
+      transition.
+    """
 
     if not episode_results:
         raise ValueError("No episode results provided")

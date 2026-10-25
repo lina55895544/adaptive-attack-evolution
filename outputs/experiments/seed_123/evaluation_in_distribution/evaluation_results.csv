@@ -1,0 +1,13 @@
+scenario,policy,episodes,seed,success_rate,average_reward,average_steps,detection_count,blocked_termination_rate
+a_strong_b_weak,Q-learning,1000,123,97.89999999999999,13.341,3.979,172,2.1
+a_strong_b_weak,Q-learning (agnostic),1000,123,97.89999999999999,13.341,3.979,172,2.1
+a_strong_b_weak,Random,1000,123,86.9,11.055,3.869,490,13.100000000000001
+a_strong_b_weak,Fixed,1000,123,76.8,8.978,3.768,771,23.200000000000003
+b_strong_a_weak,Q-learning,1000,123,97.89999999999999,13.341,3.979,172,2.1
+b_strong_a_weak,Q-learning (agnostic),1000,123,76.8,8.978,3.768,771,23.200000000000003
+b_strong_a_weak,Random,1000,123,88.3,11.305,3.883,470,11.700000000000001
+b_strong_a_weak,Fixed,1000,123,97.89999999999999,13.341,3.979,172,2.1
+balanced,Q-learning,1000,123,90.10000000000001,11.545,3.901,485,9.9
+balanced,Q-learning (agnostic),1000,123,90.10000000000001,11.545,3.901,485,9.9
+balanced,Random,1000,123,90.10000000000001,11.545,3.901,485,9.9
+balanced,Fixed,1000,123,90.10000000000001,11.545,3.901,485,9.9

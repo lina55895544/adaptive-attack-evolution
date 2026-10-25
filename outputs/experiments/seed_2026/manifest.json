@@ -1,0 +1,49 @@
+{
+  "seed": 2026,
+  "created_utc": "2026-10-25T03:28:49+00:00",
+  "python": "3.14.8",
+  "platform": "win32",
+  "config": {
+    "training_episodes": 1000,
+    "evaluation_episodes": 1000,
+    "attack_attempts": 50,
+    "attack_scenarios": [
+      "a_strong_b_weak",
+      "b_strong_a_weak"
+    ],
+    "max_steps": 10,
+    "evaluation_seed": 2026,
+    "training_seed": 2026
+  },
+  "files": {
+    "attack_evolution/a_strong_b_weak/attempt_log.csv": "dce0b1a91c0ac7746202cf07a4a979ab71f54ebff8a0f082454aa8df5f0e157d",
+    "attack_evolution/a_strong_b_weak/attempt_summary.csv": "347b27c2958561c0c8bf8c24e6c56bc9f1fca6797a95a9b26cd616a9e66632fc",
+    "attack_evolution/a_strong_b_weak/defense_outcomes.png": "ecc5b37a02a8ef79870d48ff3d61a2ffef9612b96bbfdca51d35a4c35201f607",
+    "attack_evolution/a_strong_b_weak/q_table_evolved.json": "924b77df1c5e3efb63d399798c8c7be577ed30231629d809f7024a154f02463f",
+    "attack_evolution/a_strong_b_weak/route_selection.png": "a6824f8dd217598c580436b3e408af689fcf32548e35af739211da68952c26b9",
+    "attack_evolution/a_strong_b_weak/run_config.json": "f81184b63e2439e496d2205e66db17d0f78bb5e079d20d4587401fc28a8cacdb",
+    "attack_evolution/a_strong_b_weak/selected_q_values.png": "f4410e2f0d3ef98792441c35399b88cf2ebac2eaa6dad24d2b2a2c03b4939846",
+    "attack_evolution/b_strong_a_weak/attempt_log.csv": "bf141ae8792ded35a9bdfd078e42551807f69dca5275a8e70d768e0949425e9b",
+    "attack_evolution/b_strong_a_weak/attempt_summary.csv": "f14d872a75fc9fcb58e9bef97c106a3d2859e4ff9c3b4b114551c7f97f43c39a",
+    "attack_evolution/b_strong_a_weak/defense_outcomes.png": "ecc5b37a02a8ef79870d48ff3d61a2ffef9612b96bbfdca51d35a4c35201f607",
+    "attack_evolution/b_strong_a_weak/q_table_evolved.json": "3b191ca3208235242fba82d61c3cec0c5808792070abee96dc310cf0713a94a1",
+    "attack_evolution/b_strong_a_weak/route_selection.png": "a6950820646c94428648cb043038d1b9f2e0ea4f4c3dcae9d645d4f0be8cef62",
+    "attack_evolution/b_strong_a_weak/run_config.json": "326b1db5413b30723234dd1a30b85641cf6ed4642b8b39ba160963dd4848279b",
+    "attack_evolution/b_strong_a_weak/selected_q_values.png": "3f35a950fabbe910b8caf588737dabaed87f4c00f73e781168bf5d22946ae28c",
+    "evaluation_held_out/evaluation_results.csv": "99d87a6fc0b0731cc5710df158159e56cd332b0d69d0aaf43aa5a57ee02e36f1",
+    "evaluation_held_out/plots/average_reward_comparison.png": "6b4779ada21f17836fa59be88d1ade0551701c93f198492b810d6ce510d7cc72",
+    "evaluation_held_out/plots/average_steps_comparison.png": "58a0b10486f9c6ba468eb4fef57a0af1205d8c11bd2ee6d793fabfb21f204e5c",
+    "evaluation_held_out/plots/blocked_termination_rate_comparison.png": "146ab21c1ef5cf5eff160c418d85ad1c74e09b6df9ab4ec56998c81683c1eae3",
+    "evaluation_held_out/plots/detection_count_comparison.png": "b61d1f847b2308c413c5963a3faac9d050c066276d74c14e3e565764c9e4db06",
+    "evaluation_held_out/plots/success_rate_comparison.png": "c2386ed0622f956c3c3a6d5451fe1ec26f25e359d278b13ac6135aa9fc21cccd",
+    "evaluation_in_distribution/evaluation_results.csv": "75380ac8d3a81c712acac68ce0d0db0589561c6ccd6c752dfa4f79070dd918d5",
+    "training_scenario_agnostic/event_log.json": "2217c1095e52c06be94e2e7df7fbf5996c3eaf81e0f03f0719c8504f0aa890c8",
+    "training_scenario_agnostic/q_table.json": "fc89d595e4ba3571680ee4f8b29ccb4956ed2cd96968e350cacd324b92b57f1f",
+    "training_scenario_agnostic/run_config.json": "66e52448d5bf534f6a5cd7c5aea2d94afca00a90a7bcf380e159f75bc4a25881",
+    "training_scenario_agnostic/training_results.csv": "46f6a54df8fcd86e830fd3f9fa11ebe7b3c6772986e8d8afdda619f255142335",
+    "training_scenario_aware/event_log.json": "65dc6f017e12509ec751ba962495230f17f37dfb13953bdf3d0d520b71b27430",
+    "training_scenario_aware/q_table.json": "f724724efa3fbeb02aeaa7c6e415f6552cb4ce9d1d8fe15cd75d5dd8a2f769be",
+    "training_scenario_aware/run_config.json": "d10f37d49bdfcc2c26f52fae16465831f728845cc66d768e81d6a93a8512d4b1",
+    "training_scenario_aware/training_results.csv": "2e168ba2b04c510948a4c084ba8d2eac05a71a75693b3e1329afde270bbfb456"
+  }
+}

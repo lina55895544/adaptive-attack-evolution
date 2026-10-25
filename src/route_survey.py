@@ -1,0 +1,118 @@
+"""Survey route changes across saved tables, seeds and scenarios.
+
+For each saved trained table (seeds x scenario-aware/agnostic) and each
+scenario, run one greedy session with learning on, then classify the strategy
+changes with ``src.strategy.analyse_strategy``. The output records what the
+policy actually did; nothing is forced.
+
+Usage:
+    python -m src.route_survey --attempts 200
+Writes outputs/experiments/extended_runs/route_change_survey/
+    summary.csv           one row per table x scenario
+    strategy_changes.csv  one row per recorded strategy change
+"""
+
+import argparse
+import csv
+from collections import Counter
+from pathlib import Path
+
+from src.q_learning_agent import QLearningAgent
+from src.scenarios import ALL_SCENARIOS
+from src.session import run_session
+from src.strategy import analyse_strategy
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUTPUT = "outputs/experiments/extended_runs/route_change_survey"
+SEEDS = [42, 123, 2026]
+VARIANTS = [
+    ("training_scenario_aware", True),
+    ("training_scenario_agnostic", False),
+]
+SCENARIOS = ["a_strong_b_weak", "b_strong_a_weak", "a_very_strong", "b_very_strong"]
+
+
+def survey(attempts=200, seeds=SEEDS, scenarios=SCENARIOS, experiments_root=None):
+    root = Path(experiments_root) if experiments_root else PROJECT_ROOT / "outputs" / "experiments"
+    summary_rows, change_rows = [], []
+
+    for seed in seeds:
+        for variant, aware in VARIANTS:
+            table = root / f"seed_{seed}" / variant / "q_table.json"
+            if not table.is_file():
+                continue
+            for scenario in scenarios:
+                if scenario not in ALL_SCENARIOS:
+                    raise ValueError(f"Unknown scenario: {scenario}")
+                agent = QLearningAgent(alpha=0.1, gamma=0.95, epsilon=0.0,
+                                       epsilon_min=0.0, seed=seed, scenario_aware=aware)
+                agent.load(table)
+                result = run_session(
+                    agent, scenario, attempts=attempts, seed=seed, learn=True,
+                    run_id=f"survey-{variant}-{scenario}-seed{seed}",
+                    policy_name=f"trained Q-learning ({variant})",
+                )
+                analysis = analyse_strategy(result.events)
+                routes = Counter(r["choice"] for r in analysis["routes"])
+                counts = analysis["counts"]
+                summary_rows.append({
+                    "seed": seed,
+                    "table": variant,
+                    "scenario": scenario,
+                    "attempts": attempts,
+                    "routes_first_choice": ";".join(f"{k}={v}" for k, v in sorted(routes.items())),
+                    "final_route": analysis["routes"][-1]["choice"] if analysis["routes"] else "",
+                    "route_changes": len(analysis["route_changes"]),
+                    "learned_route_changes": sum(1 for c in analysis["route_changes"] if c["learned"]),
+                    "preferred_action_changes": counts["preferred_action_changed"],
+                    "tie_break_changes": counts["tie_break_change"],
+                    "unexplained_changes": counts["unexplained_choice_change"],
+                    "q_updates": counts["value_updates"],
+                    "blocked_attempts": sum(1 for s in result.summaries
+                                            if s["terminal_reason"] == "blocked"),
+                    "reached_database": sum(1 for s in result.summaries if s["reached_database"]),
+                })
+                for change in analysis["changes"]:
+                    change_rows.append({
+                        "seed": seed,
+                        "table": variant,
+                        "scenario": scenario,
+                        "attempt": change["attempt"],
+                        "node": change["node"],
+                        "kind": change["kind"],
+                        "previous_choice": change["previous_choice"],
+                        "choice": change["choice"],
+                        "previous_preferred": change["previous_preferred"],
+                        "preferred": change["preferred"],
+                    })
+    return summary_rows, change_rows
+
+
+def _write(path, rows):
+    if not rows:
+        path.write_text("", encoding="utf-8")
+        return
+    with path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--attempts", type=int, default=200)
+    parser.add_argument("--output-dir", default=DEFAULT_OUTPUT)
+    args = parser.parse_args(argv)
+
+    summary, changes = survey(attempts=args.attempts)
+    out = Path(args.output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    _write(out / "summary.csv", summary)
+    _write(out / "strategy_changes.csv", changes)
+    print(f"Survey rows: {len(summary)}; recorded strategy changes: {len(changes)}")
+    print(f"Saved to {out}")
+
+
+if __name__ == "__main__":
+    main()

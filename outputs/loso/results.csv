@@ -1,0 +1,55 @@
+held_out,train_seed,policy,train_scenarios,route_invariant,aware_table_entries_for_held_out,agnostic_preferred_route_at_web_server,episodes,success_rate,average_reward,route_internal_share,route_server_b_share
+a_strong_b_weak,42,Q-learning (scenario-aware),b_strong_a_weak|balanced,False,0,internal_server,1000,87.4,11.18,51.5,48.5
+a_strong_b_weak,42,Q-learning (scenario-agnostic),b_strong_a_weak|balanced,False,0,internal_server,1000,77.9,9.159,100.0,0.0
+a_strong_b_weak,42,Random,b_strong_a_weak|balanced,False,0,internal_server,1000,87.4,11.18,51.5,48.5
+a_strong_b_weak,42,Fixed,b_strong_a_weak|balanced,False,0,internal_server,1000,77.9,9.159,100.0,0.0
+a_strong_b_weak,42,Always internal_server,b_strong_a_weak|balanced,False,0,internal_server,1000,77.9,9.159,100.0,0.0
+a_strong_b_weak,42,Always server_b,b_strong_a_weak|balanced,False,0,internal_server,1000,97.9,13.355,0.0,100.0
+a_strong_b_weak,123,Q-learning (scenario-aware),b_strong_a_weak|balanced,False,0,internal_server,1000,86.9,11.055,50.1,49.9
+a_strong_b_weak,123,Q-learning (scenario-agnostic),b_strong_a_weak|balanced,False,0,internal_server,1000,76.8,8.978,100.0,0.0
+a_strong_b_weak,123,Random,b_strong_a_weak|balanced,False,0,internal_server,1000,86.9,11.055,50.1,49.9
+a_strong_b_weak,123,Fixed,b_strong_a_weak|balanced,False,0,internal_server,1000,76.8,8.978,100.0,0.0
+a_strong_b_weak,123,Always internal_server,b_strong_a_weak|balanced,False,0,internal_server,1000,76.8,8.978,100.0,0.0
+a_strong_b_weak,123,Always server_b,b_strong_a_weak|balanced,False,0,internal_server,1000,97.9,13.341,0.0,100.0
+a_strong_b_weak,2026,Q-learning (scenario-aware),b_strong_a_weak|balanced,False,0,internal_server,1000,86.6,11.014,50.2,49.8
+a_strong_b_weak,2026,Q-learning (scenario-agnostic),b_strong_a_weak|balanced,False,0,internal_server,1000,76.1,8.829,100.0,0.0
+a_strong_b_weak,2026,Random,b_strong_a_weak|balanced,False,0,internal_server,1000,86.6,11.014,50.2,49.8
+a_strong_b_weak,2026,Fixed,b_strong_a_weak|balanced,False,0,internal_server,1000,76.1,8.829,100.0,0.0
+a_strong_b_weak,2026,Always internal_server,b_strong_a_weak|balanced,False,0,internal_server,1000,76.1,8.829,100.0,0.0
+a_strong_b_weak,2026,Always server_b,b_strong_a_weak|balanced,False,0,internal_server,1000,97.2,13.222,0.0,100.0
+b_strong_a_weak,42,Q-learning (scenario-aware),a_strong_b_weak|balanced,False,0,server_b,1000,87.0,11.088,49.2,50.8
+b_strong_a_weak,42,Q-learning (scenario-agnostic),a_strong_b_weak|balanced,False,0,server_b,1000,77.9,9.159,0.0,100.0
+b_strong_a_weak,42,Random,a_strong_b_weak|balanced,False,0,server_b,1000,87.0,11.088,49.2,50.8
+b_strong_a_weak,42,Fixed,a_strong_b_weak|balanced,False,0,server_b,1000,97.9,13.355,100.0,0.0
+b_strong_a_weak,42,Always internal_server,a_strong_b_weak|balanced,False,0,server_b,1000,97.9,13.355,100.0,0.0
+b_strong_a_weak,42,Always server_b,a_strong_b_weak|balanced,False,0,server_b,1000,77.9,9.159,0.0,100.0
+b_strong_a_weak,123,Q-learning (scenario-aware),a_strong_b_weak|balanced,False,0,server_b,1000,88.3,11.305,48.8,51.2
+b_strong_a_weak,123,Q-learning (scenario-agnostic),a_strong_b_weak|balanced,False,0,server_b,1000,76.8,8.978,0.0,100.0
+b_strong_a_weak,123,Random,a_strong_b_weak|balanced,False,0,server_b,1000,88.3,11.305,48.8,51.2
+b_strong_a_weak,123,Fixed,a_strong_b_weak|balanced,False,0,server_b,1000,97.9,13.341,100.0,0.0
+b_strong_a_weak,123,Always internal_server,a_strong_b_weak|balanced,False,0,server_b,1000,97.9,13.341,100.0,0.0
+b_strong_a_weak,123,Always server_b,a_strong_b_weak|balanced,False,0,server_b,1000,76.8,8.978,0.0,100.0
+b_strong_a_weak,2026,Q-learning (scenario-aware),a_strong_b_weak|balanced,False,0,server_b,1000,86.9,11.051,47.9,52.1
+b_strong_a_weak,2026,Q-learning (scenario-agnostic),a_strong_b_weak|balanced,False,0,server_b,1000,76.1,8.829,0.0,100.0
+b_strong_a_weak,2026,Random,a_strong_b_weak|balanced,False,0,server_b,1000,86.9,11.051,47.9,52.1
+b_strong_a_weak,2026,Fixed,a_strong_b_weak|balanced,False,0,server_b,1000,97.2,13.222,100.0,0.0
+b_strong_a_weak,2026,Always internal_server,a_strong_b_weak|balanced,False,0,server_b,1000,97.2,13.222,100.0,0.0
+b_strong_a_weak,2026,Always server_b,a_strong_b_weak|balanced,False,0,server_b,1000,76.1,8.829,0.0,100.0
+balanced,42,Q-learning (scenario-aware),a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.5,11.625,50.7,49.3
+balanced,42,Q-learning (scenario-agnostic),a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.5,11.625,0.0,100.0
+balanced,42,Random,a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.5,11.625,50.7,49.3
+balanced,42,Fixed,a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.5,11.625,100.0,0.0
+balanced,42,Always internal_server,a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.5,11.625,100.0,0.0
+balanced,42,Always server_b,a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.5,11.625,0.0,100.0
+balanced,123,Q-learning (scenario-aware),a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.1,11.545,47.5,52.5
+balanced,123,Q-learning (scenario-agnostic),a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.1,11.545,0.0,100.0
+balanced,123,Random,a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.1,11.545,47.5,52.5
+balanced,123,Fixed,a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.1,11.545,100.0,0.0
+balanced,123,Always internal_server,a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.1,11.545,100.0,0.0
+balanced,123,Always server_b,a_strong_b_weak|b_strong_a_weak,True,0,server_b,1000,90.1,11.545,0.0,100.0
+balanced,2026,Q-learning (scenario-aware),a_strong_b_weak|b_strong_a_weak,True,0,internal_server,1000,88.3,11.223,47.4,52.6
+balanced,2026,Q-learning (scenario-agnostic),a_strong_b_weak|b_strong_a_weak,True,0,internal_server,1000,88.3,11.223,100.0,0.0
+balanced,2026,Random,a_strong_b_weak|b_strong_a_weak,True,0,internal_server,1000,88.3,11.223,47.4,52.6
+balanced,2026,Fixed,a_strong_b_weak|b_strong_a_weak,True,0,internal_server,1000,88.3,11.223,100.0,0.0
+balanced,2026,Always internal_server,a_strong_b_weak|b_strong_a_weak,True,0,internal_server,1000,88.3,11.223,100.0,0.0
+balanced,2026,Always server_b,a_strong_b_weak|b_strong_a_weak,True,0,internal_server,1000,88.3,11.223,0.0,100.0

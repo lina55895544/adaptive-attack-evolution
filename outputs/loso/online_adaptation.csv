@@ -1,0 +1,10 @@
+scenario,seed,attempts,first_half_server_b_share,second_half_server_b_share,reached_database_pct
+a_strong_b_weak,42,200,96.0,100.0,97.5
+a_strong_b_weak,123,200,99.0,100.0,97.5
+a_strong_b_weak,2026,200,99.0,100.0,96.5
+b_strong_a_weak,42,200,98.0,100.0,81.0
+b_strong_a_weak,123,200,0.0,0.0,97.5
+b_strong_a_weak,2026,200,0.0,0.0,96.5
+balanced,42,200,99.0,100.0,92.0
+balanced,123,200,4.0,0.0,90.5
+balanced,2026,200,99.0,100.0,88.5
