@@ -16,7 +16,7 @@ from pathlib import Path
 import streamlit.components.v1 as components
 
 from src.timeline import describe
-from webui.tokens import PALETTE
+from webui.tokens import palette
 
 _DIR = Path(__file__).parent / "components" / "timeline"
 _component = components.declare_component("aae_timeline", path=str(_DIR))
@@ -87,7 +87,7 @@ def timeline_graph(all_events, visible_events, selected, key, legend=True):
     return _component(
         lanes=build_lanes(all_events, visible_events),
         selected=selected,
-        palette=PALETTE,
+        palette=palette(),
         legend=legend,
         key=key,
         default=None,

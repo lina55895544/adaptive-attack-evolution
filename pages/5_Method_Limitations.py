@@ -25,25 +25,9 @@ from webui import data, theme  # noqa: E402
 from webui.diagrams import evidence_strip, pipeline_svg  # noqa: E402
 from webui.q_lab import compute_update, repeated_updates  # noqa: E402
 from webui.timeline_helpers import recorded_update_panel  # noqa: E402
-from webui.walkthrough import render_walkthrough  # noqa: E402
 
 theme.inject_theme()
-theme.hero(
-    "METHOD & LIMITATIONS",
-    "How the study works, and what it cannot show",
-    "The method, the commands that reproduce the results, the one-update Q-learning lab, "
-    "and the limits of the evidence.",
-)
-theme.toc([
-    ("method", "Method"),
-    ("claims", "Claims"),
-    ("scenarios", "Scenarios"),
-    ("lab", "Q-learning lab"),
-    ("walkthrough", "Illustrative walkthrough"),
-    ("reproduce", "Reproduce"),
-    ("legacy", "Legacy outputs"),
-    ("limits", "Limitations"),
-])
+st.markdown("# Method & Limitations")
 
 theme.section("method", "METHOD", "Three uses of the same engine")
 theme.show_badge("CONCEPTUAL", "Describes the scripts. The numbers are on Real Results.")
@@ -271,10 +255,5 @@ st.caption(
 
 
 recorded_update_panel()
-
-theme.section("walkthrough", "ILLUSTRATIVE WALKTHROUGH", "Six hand-written stages")
-theme.show_badge("ILLUSTRATIVE", "Hand-written narrative from the original team demo. Not a simulation run. Use the Simulation page for real runs.")
-render_walkthrough()
-
 
 theme.footer()

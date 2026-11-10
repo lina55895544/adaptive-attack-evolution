@@ -17,19 +17,14 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from webui import data, theme  # noqa: E402
-from webui.charts import OUTCOME_COLOURS, bar_chart, grouped_hbar, line_chart, policy_colours  # noqa: E402
-from webui.tokens import CHART_COLORS  # noqa: E402
+from webui.charts import outcome_colours, bar_chart, grouped_hbar, line_chart, policy_colours  # noqa: E402
+from webui.tokens import chart_colors  # noqa: E402
 from webui.network_map import render_map  # noqa: E402
 
 PIPELINE_COMMAND = "python -m src.run_experiments --seeds 42 123 2026"
 
 theme.inject_theme()
-theme.hero(
-    "REAL RESULTS",
-    "Saved experiment outputs",
-    "Five views over the files written by the training, attack-evolution and evaluation "
-    "scripts. Change the results folder or seed in the sidebar.",
-)
+st.markdown("# Results")
 theme.show_badge("HISTORICAL RESULTS")
 
 
@@ -287,7 +282,7 @@ with tab_defense:
                 col.metric(outcome_names.get(row.outcome, row.outcome), f"{row.count}",
                            f"{row.rate_percent:.1f}%", delta_color="off")
             st.altair_chart(bar_chart(
-                table, "outcome", "count", OUTCOME_COLOURS,
+                table, "outcome", "count", outcome_colours(),
                 "Recorded transitions by defense outcome",
                 "transitions", "defense outcome", value_format=".0f"), width="stretch")
             st.caption(f"Counts are the saved transitions of the attack-evolution run for {scenario_def}. They are not a rate over seeds.")
@@ -393,7 +388,7 @@ with tab_q:
             )
             st.altair_chart(grouped_hbar(
                 chart, "state", "action", "q_value",
-                {name: CHART_COLORS[i % len(CHART_COLORS)] for i, name in enumerate(sorted(chart["action"].unique()))},
+                {name: chart_colors()[i % 6] for i, name in enumerate(sorted(chart["action"].unique()))},
                 "Stored Q-values by state, one bar per action",
                 "state", "Q-value"), width="stretch")
             st.caption("Each bar is one stored Q-value from the saved table, not a new run. Colours identify the action.")
@@ -415,7 +410,7 @@ with tab_q:
                 long_history = history.reset_index().melt(id_vars="attempt", var_name="action", value_name="q_value")
                 st.altair_chart(line_chart(
                     long_history, "attempt", "q_value", "action",
-                    {name: CHART_COLOURS[i % len(CHART_COLOURS)] for i, name in enumerate(history.columns)},
+                    {name: chart_colors()[i % 6] for i, name in enumerate(history.columns)},
                     "Q-value before each route decision at web_server",
                     "attempt", "Q-value"), width="stretch")
                 st.dataframe(

@@ -9,7 +9,6 @@ APP = ROOT / "app.py"
 PAGES = [
     "pages/0_Overview.py",
     "pages/1_Simulation.py",
-    "pages/2_Network_Map.py",
     "pages/3_Timeline_Analysis.py",
     "pages/4_Real_Results.py",
     "pages/5_Method_Limitations.py",
@@ -36,10 +35,10 @@ def test_landing_screen_has_one_entry_button_and_no_navigation():
     at = _app(entered=False)
 
     assert not at.exception
-    assert any(b.label == "Enter Platform" for b in at.button)
+    assert any(b.label == "Explore Platform" for b in at.button)
     text = " ".join(m.value for m in at.markdown)
     assert "Adaptive Attack Evolution" in text
-    assert "Defensive feedback" in text and "Next decision" in text
+    assert "detects and blocks" in text
 
 
 def test_enter_button_opens_the_platform():
@@ -53,7 +52,7 @@ def test_enter_button_opens_the_platform():
 def test_navigation_exposes_the_six_sections():
     at = _app()
     assert not at.exception
-    assert len(PAGES) == 6
+    assert len(PAGES) == 5
     for page in PAGES:
         assert (ROOT / page).is_file(), page
 
@@ -96,12 +95,29 @@ def test_simulation_policy_without_table_is_explained_not_faked():
     assert "sim_live_run" not in at.session_state
 
 
-def test_network_map_without_source_shows_structure_only():
+def test_network_map_page_is_gone_and_not_in_navigation():
+    assert not (ROOT / "pages" / "2_Network_Map.py").exists()
+    assert "Network Map" not in (ROOT / "app.py").read_text(encoding="utf-8")
+
+
+def test_overview_shows_status_metrics_and_empty_state():
     at = _app()
-    at.switch_page("pages/2_Network_Map.py").run()
+    at.switch_page("pages/0_Overview.py").run()
 
     assert not at.exception
-    assert "No path is drawn" in _text(at)
+    text = _text(at)
+    assert "Simulation status" in text and "Latest run" in text
+    assert "Feedback loop" not in text
+
+
+def test_theme_defaults_to_dark_and_persists_across_pages():
+    at = _app()
+    assert at.session_state["ui_theme"] == "dark"
+    at.session_state["ui_theme"] = "light"
+    for page in PAGES:
+        at.switch_page(page).run()
+        assert not at.exception, page
+        assert at.session_state["ui_theme"] == "light"
 
 
 def test_timeline_selection_moves_through_events():

@@ -23,7 +23,7 @@ from webui import theme  # noqa: E402
 from webui.network_map import render_map  # noqa: E402
 from webui.timeline_graph import inspector_pairs, timeline_graph  # noqa: E402
 from webui.charts import grouped_bar  # noqa: E402
-from webui.tokens import PALETTE  # noqa: E402
+from webui.tokens import palette  # noqa: E402
 from webui.runs import map_view, summarize  # noqa: E402
 from webui.sources import load_source, source_options  # noqa: E402
 
@@ -31,18 +31,11 @@ MAX_ROWS = 400
 SELECT_KEY = "tl_event"
 
 theme.inject_theme()
-theme.hero(
-    "TIMELINE & ANALYSIS",
-    "What happened, attempt by attempt",
-    "Each attempt is a track of recorded events. Select a marker to highlight its node and "
-    "transition on the map, and to read its defense outcome and Q-value update.",
-)
-theme.toc([("source", "Source"), ("timeline", "Timeline"), ("compare", "Compare attempts"),
-           ("defense", "Defense"), ("learning", "Learning")])
+st.markdown("# Timeline & Analysis")
 
 # ───────────────────────── Source ─────────────────────────
 
-theme.section("source", "SOURCE", "Choose recorded events")
+st.markdown("### Source")
 options = source_options()
 if not options:
     theme.empty_state(
@@ -63,7 +56,7 @@ option = next(o for o in options if o["key"] == choice)
 loaded = load_source(option)
 events = loaded["events"]
 scenario = loaded["scenario"]
-theme.show_badge(loaded["badge"], loaded["note"])
+st.caption(loaded["badge"].title())
 
 summary = summarize(events)
 analysis = analyse_strategy(events)
@@ -76,12 +69,7 @@ m4.metric("Route changes", len(analysis["route_changes"]))
 attempts_all = sorted({e["attempt"] for e in events})
 # ───────────────────────── Timeline ─────────────────────────
 
-theme.section("timeline", "TIMELINE", "Attempts as tracks, events as markers")
-theme.note(
-    "Each row is one attempt. Markers are the recorded events in order. Click a marker, a "
-    "row label, or use the arrow keys. The inspector and the network map follow the same event.",
-    "cyan",
-)
+st.markdown("### Timeline")
 
 DEFAULT_OUTCOMES = ["NOT_DETECTED", "DETECTED", "BLOCKED"]
 DEFAULT_TYPES = ["attempt_start", "decision", "attempt_end"]
@@ -217,7 +205,7 @@ else:
 
 # ───────────────────────── Compare attempts ─────────────────────────
 
-theme.section("compare", "COMPARE ATTEMPTS", "Two recorded attempts side by side")
+st.markdown("### Compare attempts")
 if len(attempts_all) < 2:
     st.info("Comparison needs at least two attempts in this source.")
 else:
@@ -267,11 +255,7 @@ else:
 
 # ───────────────────────── Defense ─────────────────────────
 
-theme.section("defense", "DEFENSE", "Configured probabilities and recorded outcomes")
-theme.show_badge(
-    "CONCEPTUAL",
-    "Configured values come from src/scenarios.py. Observed counts come only from this source.",
-)
+st.markdown("### Defense")
 scenario_def = get_scenario(scenario)
 graph = build_network()
 guarded = [n for n in graph.nodes if graph.nodes[n].get("sensor")]
@@ -304,7 +288,7 @@ for r in rows:
                               "value": r["observed detected"] / n, "n": n})
 st.altair_chart(grouped_bar(
     pd.DataFrame(sensor_points), "sensor", "series", "value",
-    {"Configured P(detected)": PALETTE["inactive"], "Observed detection rate": PALETTE["secondary"]},
+    {"Configured P(detected)": palette()["inactive"], "Observed detection rate": palette()["secondary"]},
     f"Configured probability and observed detection rate · {scenario}",
     "guarded node", "probability", tooltip_extra=("n",), height=280,
 ), width="stretch")
@@ -324,7 +308,7 @@ if scenario_def.detection_boost > 0:
 
 # ───────────────────────── Learning ─────────────────────────
 
-theme.section("learning", "LEARNING", "Strategy changes, not just Q-value updates")
+st.markdown("### Learning")
 st.caption(
     "A Q-value update is not a strategy change. A change is counted only when the recorded "
     "preferred action at a comparable state changes and the new preferred action is taken."

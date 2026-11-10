@@ -66,24 +66,6 @@ def test_redesigned_pages_render_without_exceptions():
         assert not at.exception, (page, [e.value for e in at.exception])
 
 
-def test_network_map_live_option_follows_the_simulation_cursor():
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=300)
-    at.session_state["platform_entered"] = True
-    at.run()
-    at.switch_page("pages/1_Simulation.py").run()
-    at.radio(key="sim_policy").set_value("Random").run()
-    at.button(key="sim_run").click().run()
-    view = at.session_state["viewer"]
-    cursor = view["cursor"]
-
-    at.switch_page("pages/2_Network_Map.py").run()
-    at.session_state["map_source"] = "live"
-    at.run()
-
-    assert not at.exception, [e.value for e in at.exception]
-    assert any(f"event {cursor + 1} of" in c.value for c in at.caption)
-
-
 def test_changing_speed_does_not_pause_playback():
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=300)
     at.session_state["platform_entered"] = True

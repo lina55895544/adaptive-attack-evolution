@@ -23,13 +23,7 @@ from webui.scenario_info import describe_profile, scenario_profile  # noqa: E402
 from webui.runs import list_runs, load_run_events, new_run_id, save_run  # noqa: E402
 
 theme.inject_theme()
-theme.hero(
-    "SIMULATION",
-    "Watch the engine play, one event at a time",
-    "Choose a scenario and a policy, then press Start. Attempts appear on the map and the "
-    "timeline as the engine produces them. Saved runs replay the same recorded events.",
-)
-theme.toc([("configure", "Configure"), ("watch", "Watch"), ("saved", "Saved runs")])
+st.markdown("# Simulation")
 
 
 def trained_tables():
@@ -48,20 +42,9 @@ def trained_tables():
 
 # ───────────────────────── configure ─────────────────────────
 
-theme.section("configure", "CONFIGURE", "Scenario, policy and run size")
-theme.show_badge("LIVE ENGINE", "Pressing Start starts the engine. Nothing runs when the page opens.")
-theme.note(
-    "Goal: every attempt tries to reach the database (fixed by the environment). An attempt "
-    "ends when it is blocked, reaches the database, reaches a dead end, or hits the step limit.",
-    "cyan",
-)
+st.markdown("### Configure")
 
 tables = trained_tables()
-st.markdown(
-    "<div class='aae-note cyan'>ISOLATED SIMULATION ENVIRONMENT. The agent acts only inside "
-    "the simulated network. Nodes, sensors, probabilities and rewards come from the code.</div>",
-    unsafe_allow_html=True,
-)
 left, right = st.columns(2)
 with left:
     scenario = st.selectbox(
@@ -151,7 +134,7 @@ if run_clicked and can_run:
 
 # ───────────────────────── watch ─────────────────────────
 
-theme.section("watch", "WATCH", "Live run or recorded playback")
+st.markdown("### Watch")
 view = viewer._view()
 if view is None:
     theme.empty_state(
@@ -180,8 +163,7 @@ else:
 
 # ───────────────────────── saved runs ─────────────────────────
 
-theme.section("saved", "SAVED RUNS", "Replay a recorded run")
-theme.show_badge("RECORDED RUN", "Replays the saved events file. Nothing is recomputed.")
+st.markdown("### Saved runs")
 saved = list_runs()
 if not saved:
     theme.empty_state(

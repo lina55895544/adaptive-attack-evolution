@@ -1,4 +1,4 @@
-"""Overview: what the platform does, what is running now, and what was recorded."""
+"""Overview: simulation status, latest run, key metrics and recent recorded activity."""
 
 import sys
 from pathlib import Path
@@ -9,95 +9,83 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from webui import data, theme, viewer  # noqa: E402
-from webui.diagrams import feedback_loop_svg  # noqa: E402
-from webui.runs import summarize  # noqa: E402
+from webui import theme, viewer  # noqa: E402
+from webui.overview import TIMELINE_CSS, recent_activity, run_metrics, timeline_html  # noqa: E402
+from webui.runs import list_runs, load_run_events  # noqa: E402
 from webui.sources import load_source, source_options  # noqa: E402
 
 theme.inject_theme()
-theme.hero(
-    "OVERVIEW",
-    "An attacker learns routes. Defenses answer. The loop repeats.",
-    "Adaptive Attack Evolution is an isolated simulation. A Q-learning agent tries to reach a "
-    "database through a network guarded by probabilistic sensors. Every attempt is recorded, and "
-    "every recorded reward can change the values behind the next choice.",
-)
+st.html(f"<style>{TIMELINE_CSS}</style>")
+st.markdown("# Overview")
 
-# ───────────── loop and current state ─────────────
-
-st.markdown(
-    '<div class="aae-panel aae-loop-panel">' + feedback_loop_svg("overview")
-    + '<div class="aae-caption">Conceptual loop. It describes the method and is not a recorded run.</div></div>',
-    unsafe_allow_html=True,
-)
-
-left, right = st.columns([1, 1], gap="large")
-with right:
-    view = viewer._view()
-    st.markdown('<div class="aae-eyebrow">RIGHT NOW</div>', unsafe_allow_html=True)
-    if view is None:
-        theme.show_badge("LIVE ENGINE", "Nothing runs until you start it.")
-        st.markdown(
-            '<div class="aae-empty"><h4>No run in this session</h4>'
-            "<p>Start a simulation to watch the engine produce attempts one event at a time, "
-            "or replay a saved run.</p></div>",
-            unsafe_allow_html=True,
-        )
+# Latest run: the live run on the Simulation page, else the newest saved run,
+# else the first saved experiment log.
+view = viewer._view()
+status = viewer.run_status(view) if view else None
+latest = None
+if view is not None and view.get("events"):
+    cfg = view["config"]
+    latest = {"title": view["label"], "events": view["events"],
+              "scenario": cfg.get("scenario"), "policy": cfg.get("policy"), "kind": "Live run"}
+else:
+    saved = list_runs()
+    if saved:
+        name, meta, folder = saved[0]
+        latest = {"title": name, "events": load_run_events(folder), "scenario": meta.get("scenario"),
+                  "policy": meta.get("policy"), "kind": "Saved run"}
     else:
-        theme.show_badge("LIVE ENGINE", "The state of the run on the Simulation page.")
-        pairs = [
-            ("Status", viewer.run_status(view).capitalize()),
-            ("Run", view["label"]),
-            ("Events computed", str(len(view["events"]))),
-            ("Scenario", str(view["config"].get("scenario", "not recorded"))),
-            ("Policy", str(view["config"].get("policy", "not recorded"))),
-        ]
-        theme.kv_grid(pairs)
-    b1, b2 = st.columns(2)
-    with b1:
-        st.page_link("pages/1_Simulation.py", label="Start a simulation", width="stretch")
-    with b2:
-        st.page_link("pages/4_Real_Results.py", label="Inspect recorded results", width="stretch")
+        options = source_options()
+        if options:
+            loaded = load_source(options[0])
+            latest = {"title": options[0]["label"], "events": loaded["events"],
+                      "scenario": loaded["scenario"], "policy": loaded["config"].get("policy"),
+                      "kind": "Saved experiment"}
 
-with left:
-    theme.section("recorded", "ON RECORD", "What the saved experiments show")
-    options = source_options()
-    if not options:
-        theme.empty_state(
-            "No recorded experiment yet",
-            "Run the experiments to create saved attempt logs.",
-            "python -m src.run_experiments --seeds 42",
-        )
+top_l, top_r = st.columns(2, gap="large")
+with top_l:
+    st.markdown("### Simulation status")
+    running = status in ("running", "paused")
+    label = {"running": "Running", "paused": "Paused", "completed": "Completed",
+             "failed": "Failed", "ready": "Ready"}.get(status, "No simulation running")
+    st.markdown(f'<div class="aae-status {"on" if status == "running" else ""}"><i></i>{label}</div>',
+                unsafe_allow_html=True)
+    if status is None:
+        st.caption("Start one on the Simulation page.")
     else:
-        option = options[0]
-        loaded = load_source(option)
-        summary = summarize(loaded["events"])
-        attempts = summary["attempts"]
-        reached = summary["reached_database"]
-        blocked = summary["blocked_attempts"]
-        theme.show_badge(loaded["badge"], f"Source: {option['label']}. Read it on Real Results.")
-        st.markdown(
-            f'<div class="aae-figures">'
-            f'<div><span class="aae-big">{reached}</span><span class="aae-of"> of {attempts}</span>'
-            f'<div class="aae-cap">attempts reached the database</div></div>'
-            f'<div><span class="aae-big">{blocked}</span>'
-            f'<div class="aae-cap">attempts ended by a block</div></div>'
-            f'<div><span class="aae-big">{summary["decisions"]}</span>'
-            f'<div class="aae-cap">recorded transitions</div></div>'
-            "</div>",
-            unsafe_allow_html=True,
-        )
-        theme.note(
-            "These are counts from one saved source, not a claim about other scenarios or seeds. "
-            "The Method page explains which results can and cannot be generalised.",
-            "amber",
-        )
+        st.caption(f"{len(view['events'])} events computed")
+with top_r:
+    st.markdown("### Latest run")
+    if latest is None:
+        st.caption("No run recorded yet.")
+    else:
+        st.markdown(f"**{latest['kind']}** · {latest['title']}")
+        st.caption(f"Scenario: {latest['scenario'] or 'not recorded'} · "
+                   f"Policy: {latest['policy'] or 'not recorded'}")
 
-seeds = data.discover_seed_dirs(data.DEFAULT_RESULTS_DIR)
-if seeds:
-    st.caption(
-        "Saved experiment seeds: " + ", ".join(str(seed) for seed, _ in seeds)
-        + ". Batch results, shown separately from live runs."
+if latest is None:
+    theme.empty_state(
+        "Nothing to show yet",
+        "Run a simulation, save it, or generate the experiment outputs.",
+        "python -m src.run_experiments --seeds 42",
     )
+else:
+    m = run_metrics(latest["events"])
+    st.markdown("### Key metrics")
+    cols = st.columns(5)
+    cols[0].metric("Attempts", m["attempts"])
+    cols[1].metric("Reached database", m["reached_database"])
+    cols[2].metric("Detected attempts", m["detected_attempts"])
+    cols[3].metric("Blocked attempts", m["blocked_attempts"])
+    cols[4].metric("Transitions", m["transitions"])
+    st.caption("Detected attempts include blocked ones. A transition is one move; an attempt is one run from the attacker node.")
 
-theme.footer()
+    st.markdown("### Recent activity")
+    rows = recent_activity(latest["events"])
+    if rows:
+        st.markdown(timeline_html(rows), unsafe_allow_html=True)
+    else:
+        st.caption("No transitions recorded yet.")
+
+b1, b2, _ = st.columns([1, 1, 2])
+b1.page_link("pages/1_Simulation.py", label="Start a simulation", width="stretch")
+b2.page_link("pages/4_Real_Results.py", label="Open results", width="stretch")

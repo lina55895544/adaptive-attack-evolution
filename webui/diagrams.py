@@ -6,7 +6,7 @@ page never collide. Motion is CSS and is switched off under reduced motion.
 
 import html
 
-from webui.tokens import PALETTE
+from webui.tokens import palette
 
 _CSS = """
 .aae-diag{width:100%;height:auto;display:block;overflow:visible;}
@@ -68,9 +68,9 @@ def feedback_loop_svg(prefix="loop"):
 def pipeline_svg(prefix="pipe"):
     """Training, attack evolution and evaluation, as three connected stages."""
     stages = [
-        ("Training", "src/training.py", "Q-learning over the three training scenarios; exploration decays from 1.0 to 0.05.", "training_*/", "hi"),
+        ("Training", "src/training.py", "Q-learning over the three training scenarios; exploration decays from 1.0 to 0.05.", "training_∗/", "hi"),
         ("Attack evolution", "src/attack_evolution.py", "Repeated attempts against one scenario from the trained table. Each transition updates the value it used.", "attack_evolution/", "amber"),
-        ("Evaluation", "src/evaluate_agent.py", "Greedy policies on held-out scenarios, compared with Random and Fixed. No table is updated.", "evaluation_*/", "green"),
+        ("Evaluation", "src/evaluate_agent.py", "Greedy policies on held-out scenarios, compared with Random and Fixed. No table is updated.", "evaluation_∗/", "green"),
     ]
     parts = [_defs(prefix)]
     bw, gap, top = 200, 40, 20

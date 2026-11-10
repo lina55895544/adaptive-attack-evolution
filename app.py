@@ -17,7 +17,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from webui.theme import inject_theme  # noqa: E402
+from webui.theme import inject_theme, logo_path, theme_selector  # noqa: E402
 
 ENTERED_KEY = "platform_entered"
 entered = st.session_state.get(ENTERED_KEY, False)
@@ -28,10 +28,10 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# Network Map is intentionally omitted from platform navigation.
 PAGES = [
     st.Page("pages/0_Overview.py", title="Overview", default=True, url_path="overview"),
     st.Page("pages/1_Simulation.py", title="Simulation", url_path="simulation"),
-    st.Page("pages/2_Network_Map.py", title="Network Map", url_path="network-map"),
     st.Page("pages/3_Timeline_Analysis.py", title="Timeline & Analysis", url_path="timeline"),
     st.Page("pages/4_Real_Results.py", title="Real Results", url_path="results"),
     st.Page("pages/5_Method_Limitations.py", title="Method & Limitations", url_path="method"),
@@ -40,23 +40,32 @@ PAGES = [
 inject_theme()
 
 if not entered:
-    # Register the navigation without showing it, so Streamlit does not
-    # list the pages/ folder in the sidebar on the landing screen.
+    # Register navigation without showing it on the landing screen.
     st.navigation(PAGES, position="hidden")
-    st.html('<style>[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"]{display:none !important;}</style>')
-    from webui.theme import landing_hero, loop_diagram
+    st.html(
+        '<style>[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"],'
+        '[data-testid="stExpandSidebarButton"]{display:none !important;}</style>'
+    )
+    from webui.theme import landing_hero
 
+    _, switch = st.columns([6, 1])
+    theme_selector(switch)
     st.markdown(landing_hero(), unsafe_allow_html=True)
-    _, centre, _ = st.columns([1, 1, 1])
-    if centre.button("Enter Platform", type="primary", width="stretch", key="enter_platform"):
+    left, _ = st.columns([1, 3])
+    if left.button("Explore Platform", type="primary", width="stretch", key="enter_platform"):
         st.session_state[ENTERED_KEY] = True
         st.rerun()
-    st.markdown(loop_diagram(), unsafe_allow_html=True)
     st.stop()
 
+# Inside the platform the logo sits at the top of the sidebar.
+st.logo(logo_path(), size="large")
+
 navigation = st.navigation(PAGES, position="sidebar")
-# The landing screen hides the sidebar, and Streamlit then keeps it collapsed on
-# the client. Once the platform is entered, open it again (no-op if already open).
+with st.sidebar:
+    st.caption("Theme")
+    theme_selector()
+
+# Reopen the sidebar on desktop after leaving the hidden landing navigation.
 st.html(
     """<script>
 (function () {
