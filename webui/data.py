@@ -16,6 +16,7 @@ import pandas as pd
 from src.attack_evolution import DECISION_FIELDS, SUMMARY_FIELDS
 from src.q_learning_agent import QLearningAgent
 from src.training import EPISODE_FIELDS
+from src.provenance import validate_q_metadata
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,16 @@ EVALUATION_FIELDS = [
     "average_steps",
     "detection_count",
     "blocked_termination_rate",
+    "decision_count",
+    "average_decisions",
+    "blocked_transitions",
+    "attempts_with_block",
+    "average_progress_steps",
+    "max_decision_terminations",
+    "max_decision_termination_rate",
 ]
+
+LEGACY_EVALUATION_FIELDS = EVALUATION_FIELDS[:9]
 
 TRAINING_EVENT_FIELDS = [
     "episode",
@@ -165,8 +175,10 @@ def load_q_table(path, scenario_aware=True):
         {
             "scenario": state[0],
             "node": state[1],
-            "previous_outcome": state[2],
+            "defense_mode": state[2] if isinstance(state[2], bool) else None,
+            "previous_outcome": state[2] if isinstance(state[2], str) else None,
             "steps": state[3],
+            "progress_steps": state[3],
             "action": action,
             "q_value": value,
         }
@@ -207,10 +219,44 @@ def attack_scenarios(seed_dir):
 def load_attack_run(seed_dir, scenario):
     """Load attempt_log, attempt_summary and evolved table for one scenario."""
     folder = Path(seed_dir) / "attack_evolution" / scenario
+    config = load_json_dict(Path(seed_dir) / "manifest.json")
+    schema_version = 1
+    if config.ok:
+        schema_version = config.data.get("config", {}).get("event_schema_version", 1)
+    required_log_fields = DECISION_FIELDS
+    required_summary_fields = SUMMARY_FIELDS
+    if schema_version < 2:
+        required_log_fields = [
+            "attempt", "step", "scenario", "from_node", "to_node",
+            "state_previous_outcome", "state_steps", "prior_feedback",
+            "available_actions", "q_values_before", "selected_q_before",
+            "outcome", "detected", "transition_allowed", "reward", "q_after",
+            "episode_status", "terminal_reason",
+        ]
+        required_summary_fields = [
+            "attempt", "scenario", "route_choice", "route_outcome",
+            "final_node", "terminal_reason", "steps", "total_reward",
+            "reached_database", "prior_route_feedback",
+        ]
+    evolved = load_q_table(folder / "q_table_evolved.json")
+    attack_config = load_json_dict(folder / "run_config.json")
+    if evolved.ok and attack_config.ok:
+        cfg = attack_config.data
+        try:
+            validate_q_metadata(
+                folder / "q_table_evolved.json",
+                topology_id=cfg.get("topology_id", "aae_v1"),
+                sensor_c_enabled=cfg.get("sensor_c_enabled", False),
+                sensor_c_detect_prob=cfg.get("sensor_c_detect_prob"),
+                sensor_c_block_prob=cfg.get("sensor_c_block_prob"),
+                feedback_mode=cfg.get("feedback_mode", "full"),
+            )
+        except ValueError as error:
+            evolved = Loaded(None, "incompatible", str(error), folder / "q_table_evolved.json")
     return {
-        "log": load_csv(folder / "attempt_log.csv", DECISION_FIELDS),
-        "summary": load_csv(folder / "attempt_summary.csv", SUMMARY_FIELDS),
-        "evolved": load_q_table(folder / "q_table_evolved.json"),
+        "log": load_csv(folder / "attempt_log.csv", required_log_fields),
+        "summary": load_csv(folder / "attempt_summary.csv", required_summary_fields),
+        "evolved": evolved,
         "folder": folder,
     }
 
@@ -218,21 +264,45 @@ def load_attack_run(seed_dir, scenario):
 def load_training_run(seed_dir, variant):
     """variant: 'training_scenario_aware' or 'training_scenario_agnostic'."""
     folder = Path(seed_dir) / variant
+    run_config = load_json_dict(folder / "run_config.json")
+    required_episode_fields = EPISODE_FIELDS
+    if not run_config.ok or run_config.data.get("state_schema_version", 1) < 2:
+        required_episode_fields = [
+            "episode", "steps", "total_reward", "final_node", "status",
+            "terminal_reason", "epsilon", "scenario",
+        ]
+    q_table = load_q_table(
+        folder / "q_table.json",
+        scenario_aware=variant != "training_scenario_agnostic",
+    )
+    if q_table.ok and run_config.ok:
+        cfg = run_config.data
+        try:
+            validate_q_metadata(
+                folder / "q_table.json",
+                topology_id=cfg.get("topology_id", "aae_v1"),
+                sensor_c_enabled=cfg.get("sensor_c_enabled", False),
+                sensor_c_detect_prob=cfg.get("sensor_c_detect_prob"),
+                sensor_c_block_prob=cfg.get("sensor_c_block_prob"),
+                feedback_mode=cfg.get("feedback_mode", "full"),
+            )
+        except ValueError as error:
+            q_table = Loaded(None, "incompatible", str(error), folder / "q_table.json")
     return {
-        "results": load_csv(folder / "training_results.csv", EPISODE_FIELDS),
+        "results": load_csv(folder / "training_results.csv", required_episode_fields),
         "events": load_json_list(folder / "event_log.json"),
-        "q_table": load_q_table(
-            folder / "q_table.json",
-            scenario_aware=variant == "training_scenario_aware",
-        ),
+        "q_table": q_table,
         "folder": folder,
     }
 
 
 def load_evaluation(seed_dir, variant="evaluation_held_out"):
+    manifest = read_manifest(seed_dir)
+    schema_version = (manifest.data.get("config", {}).get("event_schema_version", 1)
+                      if manifest.ok else 1)
     return load_csv(
         Path(seed_dir) / variant / "evaluation_results.csv",
-        EVALUATION_FIELDS,
+        EVALUATION_FIELDS if schema_version >= 2 else LEGACY_EVALUATION_FIELDS,
     )
 
 

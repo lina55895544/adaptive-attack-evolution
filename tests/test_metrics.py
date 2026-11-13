@@ -18,7 +18,7 @@ EVENTS = [
     {"episode": 1, "outcome": "DETECTED", "detected": True,
      "episode_status": "active"},
     {"episode": 2, "outcome": "BLOCKED", "detected": True,
-     "episode_status": "terminated"},
+     "episode_status": "terminated", "terminal_reason": "blocked"},
     {"episode": 3, "outcome": "NOT_DETECTED", "detected": False,
      "episode_status": "terminated"},
 ]
@@ -38,12 +38,21 @@ class TestCalculateMetrics(unittest.TestCase):
     def test_blocked_rate_counts_episodes_not_events(self):
         events = EVENTS + [
             {"episode": 2, "outcome": "BLOCKED", "detected": True,
-             "episode_status": "terminated"},
+             "episode_status": "terminated", "terminal_reason": "blocked"},
         ]
 
         metrics = calculate_metrics(EPISODES, events)
 
         self.assertAlmostEqual(metrics["blocked_termination_rate"], 25.0)
+
+    def test_safety_cap_after_block_is_not_block_termination(self):
+        episodes = [dict(EPISODES[1], terminal_reason="max_decisions")]
+        events = [{"episode": 2, "outcome": "BLOCKED", "detected": True,
+                   "episode_status": "terminated", "terminal_reason": "max_decisions"}]
+        metrics = calculate_metrics(episodes, events)
+        self.assertEqual(metrics["blocked_termination_rate"], 0.0)
+        self.assertEqual(metrics["blocked_transitions"], 1)
+        self.assertEqual(metrics["attempts_with_block"], 1)
 
     def test_empty_episode_list_is_rejected(self):
         with self.assertRaises(ValueError):

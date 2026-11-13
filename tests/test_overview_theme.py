@@ -1,7 +1,7 @@
 """Overview data logic and theme palettes."""
 
 from webui.overview import recent_activity, run_metrics, timeline_html
-from webui.theme import landing_hero, logo_svg
+from webui.theme import badge, landing_hero, logo_svg, show_badge
 from webui.tokens import DARK, LIGHT, chart_colors, palette
 
 
@@ -41,5 +41,17 @@ def test_palettes_have_identical_keys_and_differ():
 
 def test_landing_has_no_loop_diagram_and_logo_follows_theme():
     html = landing_hero()
-    assert "aae-loop" not in html and "aae-bgnet" in html
+    assert "aae-loop" not in html and "aae-hero-net" in html
     assert logo_svg("dark") != logo_svg("light")
+
+
+def test_versioned_and_unknown_badges_do_not_raise(monkeypatch):
+    rendered = []
+    monkeypatch.setattr("webui.theme.st.markdown", lambda value, **kwargs: rendered.append(value))
+
+    assert "VERSIONED EXPERIMENT RESULTS" in badge("VERSIONED EXPERIMENT RESULTS")
+    show_badge("VERSIONED EXPERIMENT RESULTS")
+    show_badge("FUTURE STATUS")
+
+    assert len(rendered) == 2
+    assert "FUTURE STATUS" in rendered[1]

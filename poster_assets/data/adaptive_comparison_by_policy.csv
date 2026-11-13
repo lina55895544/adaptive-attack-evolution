@@ -1,0 +1,7 @@
+model_variant,policy,attempts,successes,success_rate,mean_reward,mean_decisions,blocked_transitions,capped_attempts,seeds
+q_learning_original,Original Q-learning,200,200,1.0,13.805,4.415,3,0,5
+adaptive_replanning_full,Adaptive replanning,200,200,1.0,14.195,5.845,18,0,5
+adaptive_rule_only,Rule-only avoidance,200,200,1.0,14.205,5.835,18,0,5
+adaptive_feedback_ablation,Feedback ablation,200,200,1.0,10.0,5.59,78,0,5
+random,Random,200,136,0.68,9.515,7.585,77,64,5
+fixed,Fixed,200,200,1.0,10.335,6.555,111,0,5

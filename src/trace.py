@@ -75,6 +75,10 @@ def run_traced_episode(policy, scenario_name, seed, max_steps=10):
             "reward": reward,
             "episode_status": state.episode_status,
             "terminal_reason": state.terminal_reason,
+            "current_node_after": state.current_node,
+            "decision_count": state.decision_count,
+            "progress_steps": state.progress_steps,
+            "defense_mode": state.defense_mode,
         })
 
     return {

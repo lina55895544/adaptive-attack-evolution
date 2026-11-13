@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive attack network</title>
+<style>
+html,body{margin:0;background:transparent;color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+#root{width:100%;min-width:0}
+#root .aae-map{width:100%;box-sizing:border-box;background:var(--bg_2);border:1px solid var(--border);border-radius:16px;padding:8px;overflow:hidden}
+#root .aae-map-scroll{overflow:hidden;padding:0 0 4px}
+#root .aae-map svg{display:block;width:100%;height:auto}
+#root .aae-map .node,#root .aae-map .edge{cursor:pointer}
+#root .aae-map .aae-legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;padding:.7rem .4rem .15rem;font-size:.75rem;color:var(--muted)}
+#root .aae-map .aae-legend span{display:inline-flex;align-items:center;gap:.4rem}
+#root .aae-map .aae-legend i{display:inline-block;width:20px;height:2px;border-radius:2px}
+#root .aae-map .aae-legend .lg-current{background:var(--secondary)}
+#root .aae-map .aae-legend .lg-blocked{background:var(--error)}
+#root .aae-map .aae-legend .lg-verified{background:var(--success)}
+#root .aae-map .aae-legend .lg-learning{background:var(--warning)}
+#root .aae-map .aae-legend .lg-tie{background-image:linear-gradient(90deg,var(--muted) 50%,transparent 50%);background-size:4px 2px}
+#root .aae-map .aae-legend .lg-inactive{background:var(--border-strong)}
+#root .aae-map .aae-legend .lg-signal{width:8px;height:8px;border-radius:50%;background:var(--violet)}
+@media(prefers-reduced-motion:reduce){#root .aae-map *{animation:none!important;transition:none!important}}
+</style></head>
+<body><div id="root"></div>
+<script>
+(function(){
+  "use strict";
+  var root=document.getElementById("root"),state={args:null,signature:""};
+  function send(type,data){window.parent.postMessage(Object.assign({isStreamlitMessage:true,type:type},data),"*")}
+  function render(args){
+    document.documentElement.style.cssText=args.variables||"";
+    var style=document.getElementById("map-css");if(!style){style=document.createElement("style");style.id="map-css";document.head.appendChild(style)}style.textContent=args.css||"";
+    root.innerHTML=args.markup||"";
+    var svg=root.querySelector("svg");if(svg){svg.setAttribute("role","group");svg.setAttribute("aria-label","Interactive directed attack network. Select a node or transition to inspect its recorded events.")}
+    state.args=args;send("streamlit:setFrameHeight",{height:Math.ceil(document.body.scrollHeight)+4});
+  }
+  function choose(node,source,target){
+    var args=state.args||{},events=args.events||[],matching=events.filter(function(row){
+      return node?row.from===node||row.to===node:row.from===source&&row.to===target
+    });
+    if(!matching.length){send("streamlit:setComponentValue",{value:{index:args.selected,node:node||null,edge:source&&target?[source,target]:null,nonce:Date.now()+Math.random()},dataType:"json"});return}
+    var next=matching.find(function(row){return row.index>=args.selected})||matching[0];
+    send("streamlit:setComponentValue",{value:{index:next.index,node:node||null,edge:source&&target?[source,target]:null,nonce:Date.now()+Math.random()},dataType:"json"});
+  }
+  function activate(element){var node=element.getAttribute("data-node");if(node){choose(node);return}var from=element.getAttribute("data-from"),to=element.getAttribute("data-to");if(from&&to)choose(null,from,to)}
+  root.addEventListener("click",function(e){var target=e.target.closest&&e.target.closest("[data-node],[data-from][data-to]");if(target)activate(target)});
+  root.addEventListener("keydown",function(e){var target=e.target.closest&&e.target.closest("[data-node],[data-from][data-to]");if(target&&(e.key==="Enter"||e.key===" ")){e.preventDefault();activate(target)}});
+  window.addEventListener("message",function(e){var data=e.data;if(!data||data.type!=="streamlit:render")return;var args=data.args||{},signature=JSON.stringify([args.markup,args.selected,args.variables]);if(signature!==state.signature){state.signature=signature;render(args)}});
+  send("streamlit:componentReady",{apiVersion:1});
+})();
+</script></body></html>

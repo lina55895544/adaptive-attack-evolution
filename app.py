@@ -25,10 +25,10 @@ entered = st.session_state.get(ENTERED_KEY, False)
 st.set_page_config(
     page_title="Adaptive Attack Evolution",
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="expanded",
 )
 
-# Network Map is intentionally omitted from platform navigation.
+# A standalone topology page is intentionally omitted from platform navigation.
 PAGES = [
     st.Page("pages/0_Overview.py", title="Overview", default=True, url_path="overview"),
     st.Page("pages/1_Simulation.py", title="Simulation", url_path="simulation"),
@@ -65,27 +65,4 @@ with st.sidebar:
     st.caption("Theme")
     theme_selector()
 
-# Reopen the sidebar on desktop after leaving the hidden landing navigation.
-st.html(
-    """<script>
-(function () {
-  var tries = 0;
-  var timer = setInterval(function () {
-    var button = document.querySelector('[data-testid="stExpandSidebarButton"]');
-    var sidebar = document.querySelector('[data-testid="stSidebar"]');
-    if (sidebar) {
-      var open = sidebar.getBoundingClientRect().width > 60;
-      if (window.innerWidth > 760 && !open && button) { button.click(); }
-      if (window.innerWidth <= 760 && open) {
-        var close = document.querySelector('[data-testid="stSidebarCollapseButton"] button');
-        if (close) { close.click(); }
-      }
-      clearInterval(timer);
-    }
-    if (++tries > 200) { clearInterval(timer); }
-  }, 150);
-})();
-</script>""",
-    unsafe_allow_javascript=True,
-)
 navigation.run()

@@ -13,18 +13,19 @@ action values from simulated rewards.
 
 Every caller converts simulation states with `QLearningAgent.state_key`:
 
-`(scenario, node, previous_outcome, steps)`
+`(scenario, node, defense_mode, progress_steps)`
 
 - `scenario`: the scenario name. With `scenario_aware=False` it is replaced by
   `ANY_SCENARIO` (`"*"`), so all scenarios share one set of values.
 - `node`: the current node.
-- `previous_outcome`: outcome of the transition that entered the node
-  (`NONE` at the start).
-- `steps`: number of attempted transitions so far.
+- `defense_mode`: whether a detection signal has occurred during the current attempt.
+  For v3-family runs this state feature is intentionally collapsed to `False`.
+- `progress_steps`: number of successful movements so far. A blocked attempt does
+  not increase it; every decision is separately bounded by the safety limit.
 
-The route decision at `web_server` therefore has the key
-`(scenario, "web_server", "NOT_DETECTED", 2)`. The transition into
-`web_server` has no sensor, so its outcome is always `NOT_DETECTED`.
+The route decision at `web_server` therefore has a key such as
+`(scenario, "web_server", False, 2)`. State snapshots are captured before the
+environment mutates, so the action is updated against the state that selected it.
 
 Training, evaluation and attack evolution all produce this key from the same
 simulation state. Tuples of length 4 are accepted in place of states; any
@@ -56,9 +57,11 @@ only method that changes values. `get_q_values` and `select_action` with
 
 ## Blocked Transitions
 
-A `BLOCKED` transition ends the attempt. Its update therefore uses
-`target = reward` (no future value). Example with alpha 0.1 and a route value of
-9.0: `9.0 + 0.1 * (-5.0 - 9.0) = 7.6`.
+A `BLOCKED` transition rejects the edge, keeps the attacker at its source, and
+continues the attempt unless the decision safety limit is reached. Its Q-update
+uses that actual resulting state and its legal actions. The safety limit truncates
+the attempt rather than defining a terminal MDP state. A blocked move never
+reaches the database and receives no target bonus.
 
 ## Hyperparameters
 

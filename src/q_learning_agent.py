@@ -12,7 +12,7 @@ ANY_SCENARIO = "*"
 class QLearningAgent:
     """Tabular Q-learning agent.
 
-    State keys are 4-tuples ``(scenario, node, previous_outcome, steps)``.
+    Current state keys are 4-tuples ``(scenario, node, defense_mode, progress_steps)``.
     ``scenario`` is the real scenario name when ``scenario_aware`` is True
     (the default), and ``ANY_SCENARIO`` otherwise. Every caller converts
     states through ``state_key`` so that training, evaluation and attack
@@ -28,6 +28,8 @@ class QLearningAgent:
         epsilon_decay=0.995,
         seed=42,
         scenario_aware=True,
+        feedback_mode="full",
+        collapse_defense_state=False,
     ):
         if not 0 < alpha <= 1:
             raise ValueError("alpha must be in (0, 1]")
@@ -50,27 +52,38 @@ class QLearningAgent:
         self.epsilon_min = epsilon_min
         self.epsilon_decay = epsilon_decay
         self.scenario_aware = scenario_aware
+        if feedback_mode not in ("full", "feedback_ablation"):
+            raise ValueError("feedback_mode must be 'full' or 'feedback_ablation'")
+        self.feedback_mode = feedback_mode
+        self.collapse_defense_state = bool(collapse_defense_state)
 
         self.rng = random.Random(seed)
         self.q_table = {}
+        self.last_selection = {}
 
     def state_key(self, state):
         """Convert a simulation state or a 4-tuple into the table key."""
         if hasattr(state, "current_node"):
             scenario = state.scenario_name
             node = state.current_node
-            previous_outcome = state.previous_outcome
-            steps = state.steps
+            previous_outcome = bool(getattr(state, "defense_mode", False))
+            steps = getattr(state, "progress_steps", state.steps)
         else:
             if len(state) != 4:
                 raise ValueError(
-                    "State must be (scenario, node, previous_outcome, steps); "
+                "State must be (scenario, node, defense_mode, progress_steps); "
                     f"got {tuple(state)!r}"
                 )
             scenario, node, previous_outcome, steps = state
 
         if not self.scenario_aware:
             scenario = ANY_SCENARIO
+
+        # The ablation removes the persistent detection signal from the Q state.
+        # Physical blocks still prevent progress and remain observable through
+        # the unchanged transition dynamics.
+        if self.feedback_mode == "feedback_ablation" or self.collapse_defense_state:
+            previous_outcome = False
 
         return (scenario, node, previous_outcome, steps)
 
@@ -81,7 +94,9 @@ class QLearningAgent:
         state_key = self.state_key(state)
 
         if training and self.rng.random() < self.epsilon:
-            return self.rng.choice(available_actions)
+            action = self.rng.choice(available_actions)
+            self.last_selection = {"reason": "epsilon_exploration", "action": action}
+            return action
 
         q_values = [
             self.q_table.get((state_key, action), 0.0)
@@ -96,7 +111,14 @@ class QLearningAgent:
             if q_value == max_q
         ]
 
-        return self.rng.choice(best_actions)
+        action = self.rng.choice(best_actions)
+        self.last_selection = {
+            "reason": "greedy_tie_break" if len(best_actions) > 1 else "greedy_q_maximum",
+            "action": action,
+            "tie": len(best_actions) > 1,
+            "best_actions": list(best_actions),
+        }
+        return action
 
     def get_q_values(self, state, available_actions):
         state_key = self.state_key(state)

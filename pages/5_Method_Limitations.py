@@ -25,6 +25,8 @@ from webui import data, theme  # noqa: E402
 from webui.diagrams import evidence_strip, pipeline_svg  # noqa: E402
 from webui.q_lab import compute_update, repeated_updates  # noqa: E402
 from webui.timeline_helpers import recorded_update_panel  # noqa: E402
+from webui.charts import grouped_bar, grouped_hbar, line_chart  # noqa: E402
+from webui.tokens import chart_colors  # noqa: E402
 
 theme.inject_theme()
 st.markdown("# Method & Limitations")
@@ -63,15 +65,33 @@ st.latex(r"P(\text{detected}) = d_{\text{sensor}}, \qquad P(\text{blocked} \mid 
 st.markdown(
     "Each guarded transition uses two random draws from the scenario's seeded generator. "
     "A draw below P(detected) makes the move DETECTED; a second draw below P(blocked | detected) "
-    "makes it BLOCKED, which ends the attempt. Transitions into unguarded nodes are always NOT_DETECTED."
+    "makes it BLOCKED; the attempted move is denied and the agent stays at its current node. The attempt may continue from that node with another legal action, unless the decision limit has been reached. Transitions into unguarded nodes are always NOT_DETECTED."
 )
 from src.scenarios import ALL_SCENARIOS  # noqa: E402
 
-st.dataframe(
-    pd.DataFrame([
+scenario_rows = []
+for name, sc in ALL_SCENARIOS.items():
+    for sensor_name in ("Sensor A", "Sensor B"):
+        profile = sc.sensors[sensor_name]
+        scenario_rows.extend([
+            {"scenario": name.replace("_", " ").title(),
+             "setting": f"{sensor_name} · detect", "value": profile.detect_prob},
+            {"scenario": name.replace("_", " ").title(),
+             "setting": f"{sensor_name} · block if detected", "value": profile.block_prob},
+        ])
+scenario_frame = pd.DataFrame(scenario_rows)
+st.altair_chart(grouped_bar(
+    scenario_frame, "scenario", "setting", "value",
+    {name: chart_colors()[index % len(chart_colors())]
+     for index, name in enumerate(scenario_frame["setting"].unique())},
+    "Configured sensor probabilities by scenario", "Scenario",
+    "Configured probability", value_format=".0%",
+), width="stretch")
+st.caption("Source: src/scenarios.py configuration · values are configured probabilities, not observed sensor rates; blocking is conditional on detection.")
+with st.expander("Advanced Evidence · Original scenario identifiers and parameters"):
+    st.dataframe(pd.DataFrame([
         {
-            "scenario": name,
-            "split": sc.split,
+            "scenario": name, "split": sc.split,
             "Sensor A detect": sc.sensors["Sensor A"].detect_prob,
             "Sensor A block|detect": sc.sensors["Sensor A"].block_prob,
             "Sensor B detect": sc.sensors["Sensor B"].detect_prob,
@@ -79,9 +99,7 @@ st.dataframe(
             "detection boost": sc.detection_boost,
         }
         for name, sc in ALL_SCENARIOS.items()
-    ]),
-    hide_index=True,
-)
+    ]), hide_index=True)
 st.caption("scenarios.py describes these values as an initial proposal to be confirmed before experiments.")
 
 theme.section("reproduce", "REPRODUCE", "Commands")
@@ -121,11 +139,11 @@ limits = [
     "scenarios, so that policy breaks ties uniformly and matches Random exactly there.",
     "The scenario-agnostic table is not adaptive. It learns one route preference, so its held-out "
     "result depends on which route the training seed favoured, and it varies widely across seeds.",
-    "Route choice does not change in these runs. In 200 attempts on a_strong_b_weak the route never "
-    "switched: the good route's value stays far above the alternative, and a block lowers it by "
-    "α·(Q + 5), about 1.5 at Q ≈ 10.",
+    "The saved adaptive comparison has a success ceiling in five of six policy arms (200/200), "
+    "so reach rate alone cannot establish a policy advantage. The random arm reaches the database "
+    "in 136/200 attempts. These are descriptive results from one scenario, one topology, and five seeds.",
     "Each training seed produces one table. Variation is reported across seeds; it is not a confidence interval.",
-    "The topology has six nodes and one attacker. Results say nothing about larger networks, other "
+    "The original topology has six nodes; the expanded aae_v3_r2 topology has nine. Results say nothing about larger networks, other "
     "attacker types or real defenders.",
     "Sensor probabilities are configured values that scenarios.py describes as an initial proposal.",
     "The reward values were chosen by the project team. Other values could change the learned preferences.",
@@ -157,7 +175,7 @@ st.markdown(
 - **r**: the reward for that one transition (see `src/rewards.py`).
 - **α (learning rate)**: how far one update moves the value toward the new target. 0 means no learning; 1 means replace the old value.
 - **γ (discount)**: how much future value counts. 0 means only the immediate reward matters.
-- **max Q(s′, a′)**: the best value available from the state reached next. It is **dropped** for terminal moves (a blocked attempt, or reaching the database), because nothing follows.
+- **max Q(s′, a′)**: the best value available from the state reached next. It is **dropped** when the environment marks the move terminal or no next actions exist. An ordinary blocked transition is nonterminal in the simulator; the attempt may continue from the unchanged node.
 """
 )
 
@@ -174,7 +192,8 @@ with c1:
 with c2:
     alpha = st.slider("α  learning rate", 0.01, 1.0, 0.1, 0.01, key="lab_alpha")
     gamma = st.slider("γ  discount factor", 0.0, 1.0, 0.95, 0.01, key="lab_gamma")
-    terminal = st.checkbox("Terminal move (blocked, or database reached)", value=False, key="lab_terminal")
+    terminal = st.checkbox("Terminal move (for this teaching calculation)", value=False, key="lab_terminal",
+                           help="This calculator can illustrate any terminal transition. In the simulator, a blocked transition normally stays active; a database reach or decision cap ends the attempt.")
     next_max = st.number_input(
         "max Q(s′, a′) of the next state", value=5.0, step=0.5, disabled=terminal,
         key="lab_next", help="Ignored for terminal moves.",
@@ -209,7 +228,13 @@ theme.section("repeat", "REPEATED UPDATES", "Same transition, applied again and 
 theme.show_badge("CONCEPTUAL", "Repeats the same update with the agent code. Illustrates convergence only.")
 steps = st.slider("Number of repetitions", 1, 60, 25, key="lab_steps")
 history = repeated_updates(current_q, reward, alpha, gamma, next_max, terminal, steps)
-st.line_chart(pd.DataFrame({"Q(s,a)": history}))
+history_frame = pd.DataFrame({"update": range(1, len(history) + 1),
+                              "series": "Q(s,a)", "Q value": history})
+st.altair_chart(line_chart(
+    history_frame, "update", "Q value", "series",
+    {"Q(s,a)": chart_colors()[0]}, "Illustrative Q update sequence",
+    "Teaching update", "Q value",
+), width="stretch")
 st.caption(
     f"The value moves toward {target:.2f}, the target for these inputs, by a fraction α = {alpha:.2f} each time."
 )
@@ -233,11 +258,22 @@ else:
         table = loaded.data
         route = table[(table["node"] == "web_server") & (table["steps"] == 2)]
         pivot = route.pivot_table(index="scenario", columns="action", values="q_value")
-        st.dataframe(pivot.reset_index(), hide_index=True)
-        st.caption(
-            "Each row is a scenario. The state is (scenario, web_server, NOT_DETECTED, 2): the transition "
-            "into web_server has no sensor, so its outcome is always NOT_DETECTED."
+        plot_frame = pivot.reset_index().melt(
+            id_vars="scenario", var_name="action", value_name="Q value",
         )
+        plot_frame["scenario_label"] = plot_frame["scenario"].astype(str).str.replace("_", " ").str.title()
+        plot_frame["action_label"] = plot_frame["action"].astype(str).str.replace("_", " ").str.title()
+        st.altair_chart(grouped_hbar(
+            plot_frame, "scenario_label", "action_label", "Q value",
+            {name: chart_colors()[index % len(chart_colors())]
+             for index, name in enumerate(plot_frame["action_label"].unique())},
+            "Recorded Q values for the web-server state", "Scenario", "Q value",
+        ), width="stretch")
+        st.caption(
+            "Source: saved scenario-aware training Q table · each bar is one stored action value in the recorded web-server state; original scenario/action IDs remain in Advanced Evidence."
+        )
+        with st.expander("Advanced Evidence · Original learned Q-table values"):
+            st.dataframe(pivot.reset_index(), hide_index=True)
 
 theme.section("loop", "TRAINING LOOP", "How training uses the update")
 theme.show_badge("CONCEPTUAL", "Describes src/training.py. Settings are the code defaults.")

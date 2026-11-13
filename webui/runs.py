@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 from src.strategy import analyse_strategy
-from src.timeline import attempt_path, sensor_for
+from src.timeline import attempt_path, decision_events, sensor_for
 from src.network_model import build_network
 
 
@@ -44,16 +44,23 @@ def sha256_of(path):
 
 def summarize(events):
     """Counts shown next to a run. All numbers come from the recorded events."""
-    decisions = [e for e in events if e["event_type"] == "decision"]
+    decisions = decision_events(events)
     ends = [e for e in events if e["event_type"] == "attempt_end"]
+    attempts = {e.get("attempt") for e in events
+                if e.get("event_type") in ("attempt_start", "attempt_end")}
+    attempts.discard(None)
     outcomes = {"NOT_DETECTED": 0, "DETECTED": 0, "BLOCKED": 0}
     for event in decisions:
         outcomes[event["outcome"]] = outcomes.get(event["outcome"], 0) + 1
     return {
-        "attempts": len(ends),
+        # A live Timeline snapshot can contain an attempt_start without its
+        # terminal event yet. Count only attempts that have actually begun.
+        "attempts": len(attempts),
         "decisions": len(decisions),
         "reached_database": sum(1 for e in ends if e["reached_database"]),
-        "blocked_attempts": sum(1 for e in ends if e["terminal_reason"] == "blocked"),
+        "blocked_attempts": len({e["attempt"] for e in decisions if e.get("outcome") == "BLOCKED"}),
+        "blocked_transitions": outcomes["BLOCKED"],
+        "max_decision_terminations": sum(1 for e in ends if e.get("terminal_reason") == "max_decisions"),
         "outcomes": outcomes,
         "total_reward": round(sum(e["reward"] for e in decisions), 6),
     }
@@ -72,6 +79,10 @@ def save_run(session, config, root=RUNS_DIR, source_table=None):
         "learning": session.learning,
         "seed": session.seed,
         "max_steps": session.max_steps,
+        "max_decisions": session.max_decisions,
+        "topology_id": config.get("topology_id", "aae_v1"),
+        "sensor_c_enabled": config.get("sensor_c_enabled", False),
+        "event_schema_version": 2,
         "attempts": len(session.summaries),
         "config": config,
         "summary": summarize(session.events),
@@ -124,7 +135,8 @@ def map_view(events, attempt, event_index=None, scenario=None, changes=None):
     (``analyse_strategy(events[:index+1])["changes"]``); otherwise it is computed
     once for the prefix up to ``event_index``.
     """
-    graph = build_network()
+    topology_id = next((e.get("topology_id") for e in events if e.get("topology_id")), "aae_v1")
+    graph = build_network(topology_id)
     if event_index is None:
         event_index = max(e["event_index"] for e in events)
 
@@ -133,18 +145,50 @@ def map_view(events, attempt, event_index=None, scenario=None, changes=None):
     current = nodes[-1]
     reached = False
     selected_kind = None
+    planned_route = []
+    selected_replan = next((event for event in events
+                            if event.get("attempt") == attempt
+                            and event.get("event_index") == event_index
+                            and event.get("event_type") == "route_replanned"), None)
+    if selected_replan:
+        candidate = selected_replan.get("selected_route") or []
+        if len(candidate) > 1 and all(graph.has_edge(a, b) for a, b in zip(candidate, candidate[1:])):
+            planned_route = list(candidate)
+    selected_event = next(
+        (event for event in events
+         if event.get("event_index") == event_index
+         and event.get("event_type") == "decision_made"
+         and event.get("attempt") == attempt),
+        None,
+    )
+    responded = False
+    if selected_event is not None:
+        responded = any(
+            event.get("decision_id") == selected_event.get("decision_id")
+            and event.get("event_type") == "defense_responded"
+            and event.get("event_index", event.get("sequence_number", 0)) <= event_index
+            for event in events
+        )
+        if not responded:
+            # The selected decision is visible before its response arrives. Mark
+            # only the requested edge; do not infer a defense result or entry.
+            selected = (selected_event["from_node"], selected_event["to_node"])
+            selected_kind = "PENDING"
+            current = selected_event["from_node"]
     if decisions:
         last = decisions[-1]
-        selected = (last["from_node"], last["to_node"])
-        selected_kind = last["outcome"]
-        current = last["from_node"] if not last["transition_allowed"] else last["to_node"]
-        if last["transition_allowed"] and last["to_node"] == "database":
-            reached = True
+        is_current_decision = selected_event is None or responded
+        if is_current_decision:
+            selected = (last["from_node"], last["to_node"])
+            selected_kind = last["outcome"]
+            current = last["from_node"] if not last["transition_allowed"] else last["to_node"]
+            if last["transition_allowed"] and last["to_node"] == "database":
+                reached = True
 
     # Routes of earlier attempts, in one pass over the events.
     routes_by_attempt = {}
-    for e in events:
-        if e["event_type"] == "decision" and e["attempt"] < attempt:
+    for e in decision_events(events, up_to_index=event_index):
+        if e["attempt"] < attempt:
             route_so_far = routes_by_attempt.setdefault(e["attempt"], ["attacker"])
             if e["transition_allowed"]:
                 route_so_far.append(e["to_node"])
@@ -169,9 +213,7 @@ def map_view(events, attempt, event_index=None, scenario=None, changes=None):
 
     observed = {}
     alerts = set()
-    for event in events:
-        if event["event_type"] != "decision" or event["event_index"] > event_index:
-            continue
+    for event in decision_events(events, up_to_index=event_index):
         target = event["to_node"]
         entry = observed.setdefault(target, {"attempts": 0, "detected": 0, "blocked": 0})
         entry["attempts"] += 1
@@ -188,6 +230,7 @@ def map_view(events, attempt, event_index=None, scenario=None, changes=None):
         "blocked_at": blocked_at,
         "selected_edge": selected,
         "selected_kind": selected_kind,
+        "planned_route": planned_route,
         "current": current,
         "reached_database": reached,
         "previous_routes": previous_routes,

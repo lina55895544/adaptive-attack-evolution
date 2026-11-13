@@ -51,7 +51,7 @@ def test_trace_is_reproducible_and_does_not_update_agent():
     assert agent.q_table == before
 
 
-def test_trace_stops_at_blocked_transition(monkeypatch):
+def test_trace_retries_blocked_transition_until_safety_cap(monkeypatch):
     class BlockingEnvironment(SimulationEnvironment):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
@@ -64,10 +64,11 @@ def test_trace_stops_at_blocked_transition(monkeypatch):
 
     trace = run_traced_episode(AlwaysFirst(), "balanced", seed=1)
 
-    assert trace["terminal_reason"] == "blocked"
-    assert trace["steps"][-1]["transition_allowed"] is False
+    assert trace["terminal_reason"] == "max_decisions"
+    assert all(not step["transition_allowed"] for step in trace["steps"][2:])
     assert trace["final_node"] == "web_server"
-    assert len(trace["steps"]) == 3  # attacker->internet, internet->web_server, blocked move
+    assert len(trace["steps"]) == 10
+    assert all(step["current_node_after"] == "web_server" for step in trace["steps"][2:])
 
 
 def test_trace_rejects_invalid_max_steps():

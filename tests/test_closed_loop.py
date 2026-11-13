@@ -41,7 +41,7 @@ class TestBlockedTransitions(unittest.TestCase):
         self.assertEqual(state.previous_outcome, "BLOCKED")
         self.assertEqual(state.steps, 3)
 
-    def test_blocked_attempt_terminates_with_reason(self):
+    def test_blocked_attempt_stays_active_until_safety_cap(self):
         self.env.defense.decide = always(DefenseOutcome.NOT_DETECTED)
         self.env.step("internet")
         self.env.step("web_server")
@@ -49,9 +49,10 @@ class TestBlockedTransitions(unittest.TestCase):
         self.env.defense.decide = always(DefenseOutcome.BLOCKED)
         state, _ = self.env.step("internal_server")
 
-        self.assertEqual(state.episode_status, "terminated")
-        self.assertEqual(state.terminal_reason, "blocked")
-        self.assertEqual(self.env.available_actions(), [])
+        self.assertEqual(state.episode_status, "active")
+        self.assertEqual(state.terminal_reason, "")
+        self.assertEqual(self.env.available_actions(), ["internal_server", "server_b"])
+        self.assertEqual(state.current_node, "web_server")
 
     def test_detected_transition_is_allowed(self):
         self.env.defense.decide = always(DefenseOutcome.DETECTED)
@@ -151,7 +152,7 @@ class TestStateKeyConsistency(unittest.TestCase):
         state, _ = env.step("web_server")
 
         agent = QLearningAgent(seed=1)
-        tuple_key = ("weak_both", "web_server", "NOT_DETECTED", 2)
+        tuple_key = ("weak_both", "web_server", False, 2)
 
         self.assertEqual(agent.state_key(state), tuple_key)
         self.assertEqual(agent.state_key(tuple_key), tuple_key)

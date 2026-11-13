@@ -70,11 +70,12 @@ class SensorProfile:
 class DefenseModel:
     """Decides the defense outcome of a transition."""
 
-    def __init__(self, sensors, seed=None, detection_boost=0.0):
+    def __init__(self, sensors, seed=None, detection_boost=0.0, disabled_sensors=()):
         if not 0.0 <= detection_boost <= 1.0:
             raise ValueError("detection_boost must be between 0 and 1")
 
         self.sensors = dict(sensors)
+        self.disabled_sensors = set(disabled_sensors)
         self.detection_boost = detection_boost
         self._rng = random.Random(seed)
         self._boost_active = False
@@ -86,12 +87,19 @@ class DefenseModel:
             self._rng = random.Random(seed)
 
     def effective_detect_prob(self, sensor_id):
+        if sensor_id in self.disabled_sensors or sensor_id not in self.sensors:
+            return 0.0
         base = self.sensors[sensor_id].detect_prob
 
         if self._boost_active:
             return min(1.0, base + self.detection_boost)
 
         return base
+
+    def effective_block_prob(self, sensor_id):
+        if sensor_id in self.disabled_sensors or sensor_id not in self.sensors:
+            return 0.0
+        return self.sensors[sensor_id].block_prob
 
     def decide(self, sensor_id=None):
         detect_roll = self._rng.random()
@@ -100,21 +108,21 @@ class DefenseModel:
         if sensor_id is None:
             return evaluate_event(DefenseOutcome.NOT_DETECTED)
 
+        if sensor_id in self.disabled_sensors:
+            return evaluate_event(DefenseOutcome.NOT_DETECTED, sensor_id=sensor_id)
+
         if sensor_id not in self.sensors:
             raise ValueError(f"Unknown sensor: {sensor_id}")
-
-        profile = self.sensors[sensor_id]
-
 
         if detect_roll >= self.effective_detect_prob(sensor_id):
             return evaluate_event(
                 DefenseOutcome.NOT_DETECTED,
                 sensor_id=sensor_id,
-    )
+            )
 
         self._boost_active = True
 
-        if block_roll < profile.block_prob:
+        if block_roll < self.effective_block_prob(sensor_id):
             return evaluate_event(DefenseOutcome.BLOCKED, sensor_id)
 
         return evaluate_event(DefenseOutcome.DETECTED, sensor_id)

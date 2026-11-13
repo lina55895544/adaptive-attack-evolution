@@ -19,7 +19,9 @@ def test_survey_rows_are_consistent_with_recorded_changes():
     for row in summary:
         assert row["learned_route_changes"] <= row["route_changes"]
         assert row["unexplained_changes"] == 0
-        assert row["reached_database"] + row["blocked_attempts"] <= row["attempts"]
+        assert row["reached_database"] <= row["attempts"]
+        assert row["attempts_with_block"] <= row["attempts"]
+        assert row["blocked_transitions"] >= row["attempts_with_block"]
 
 
 @pytest.mark.skipif(not (EXPERIMENTS / "seed_42").is_dir(), reason="experiments not generated")

@@ -14,14 +14,14 @@ Terms used here
 Criterion (applied per decision state, comparing an attempt with the last
 earlier attempt that visited the same state):
 
-1. ``preferred_action_changed``: both attempts had a unique preferred action,
-   they differ, and the current attempt chose the new preferred action. This is
-   a strategy change caused by the learned policy.
-2. ``tie_break_change``: the chosen action differs from the earlier attempt,
-   but at least one of the two decisions had a tie (no learned preference).
-   This is not a strategy change. It is a random tie-break.
-3. ``unexplained_choice_change``: the chosen action differs and neither case
-   above applies. The code reports these so that they can be inspected.
+1. ``preferred_action_changed``: the unique greedy preference differs from the
+   previous visit to the same state, and the current action follows the new
+   preference. The record's ``scope`` distinguishes an update within one
+   attempt from a change between attempts.
+2. ``tie_break_change``: the chosen action differs, but at least one decision
+   had no unique preferred action. This is a random tie-break.
+3. ``unexplained_choice_change``: the chosen action differs without a changed
+   unique preference or a tie. The code reports these for inspection.
 
 A route change is a change in the route chosen at the first choice point of
 consecutive attempts. A route change is only a *strategy change* when it is
@@ -39,8 +39,9 @@ from collections import Counter
 
 CRITERION = {
     "preferred_action_changed": (
-        "Learned preference changed at a comparable state and the new preferred "
-        "action was taken."
+        "Learned preference changed at a repeated state and the new preferred "
+        "action was taken. The scope field identifies within-attempt versus "
+        "cross-attempt changes."
     ),
     "tie_break_change": (
         "Chosen action changed, but no unique preferred action existed. "
@@ -57,7 +58,9 @@ CRITERION = {
 
 def _state_key(event):
     state = event["state"]
-    return (state["scenario"], state["node"], state["previous_outcome"], state["steps"])
+    if "defense_mode" in state:
+        return (state["scenario"], state["node"], state["defense_mode"], state["progress_steps"])
+    return (state["scenario"], state["node"], state.get("previous_outcome"), state.get("steps"))
 
 
 def _preferred(event):
@@ -81,11 +84,16 @@ def analyse_strategy(events):
     reconstructed from an experiment log. Only ``decision`` events are used.
     """
     decisions = [e for e in events if e.get("event_type") == "decision"]
+    if any(e.get("event_type") == "decision_made" for e in events):
+        from src.timeline import decision_events
+        decisions = decision_events(events)
 
     last_seen = {}
     changes = []
     value_updates = 0
     value_updates_without_change = 0
+    within_attempt_preference_changes = 0
+    cross_attempt_preference_changes = 0
 
     for event in decisions:
         key = _state_key(event)
@@ -101,6 +109,7 @@ def analyse_strategy(events):
 
         if previous is not None:
             kind = None
+            scope = "within_attempt" if previous["attempt"] == event["attempt"] else "cross_attempt"
             if (
                 previous["preferred"] is not None
                 and preferred is not None
@@ -115,10 +124,16 @@ def analyse_strategy(events):
                     kind = "unexplained_choice_change"
 
             if kind:
+                if kind == "preferred_action_changed":
+                    if scope == "within_attempt":
+                        within_attempt_preference_changes += 1
+                    else:
+                        cross_attempt_preference_changes += 1
                 changes.append({
                     "event_index": event["event_index"],
                     "attempt": event["attempt"],
                     "previous_attempt": previous["attempt"],
+                    "scope": scope,
                     "state": key,
                     "node": key[1],
                     "kind": kind,
@@ -146,6 +161,8 @@ def analyse_strategy(events):
         "changes": changes,
         "counts": {
             "preferred_action_changed": counts.get("preferred_action_changed", 0),
+            "within_attempt_preference_changes": within_attempt_preference_changes,
+            "cross_attempt_preference_changes": cross_attempt_preference_changes,
             "tie_break_change": counts.get("tie_break_change", 0),
             "unexplained_choice_change": counts.get("unexplained_choice_change", 0),
             "value_updates": value_updates,

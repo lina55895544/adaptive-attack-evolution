@@ -1,0 +1,1978 @@
+[
+  {
+    "event_type": "route_replanned",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "scenario": "a_strong_b_weak",
+    "from_node": "attacker",
+    "target_node": "database",
+    "selected_route": [
+      "attacker",
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_best_route": [
+      "attacker",
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selected_route_score": 43.38079264096024,
+    "q_best_route_score": 43.38079264096024,
+    "candidate_routes": [
+      {
+        "route": [
+          "attacker",
+          "internet",
+          "mail_server",
+          "file_server",
+          "internal_server",
+          "database"
+        ],
+        "q_score": 43.38079264096024,
+        "retry_penalty": 0.0,
+        "score": 43.38079264096024
+      },
+      {
+        "route": [
+          "attacker",
+          "internet",
+          "mail_server",
+          "authentication_server",
+          "internal_server",
+          "database"
+        ],
+        "q_score": 42.00205869336979,
+        "retry_penalty": 0.0,
+        "score": 42.00205869336979
+      },
+      {
+        "route": [
+          "attacker",
+          "internet",
+          "mail_server",
+          "file_server",
+          "database"
+        ],
+        "q_score": 41.18859640692383,
+        "retry_penalty": 0.0,
+        "score": 41.18859640692383
+      },
+      {
+        "route": [
+          "attacker",
+          "internet",
+          "mail_server",
+          "file_server",
+          "authentication_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 40.56891718304134,
+        "retry_penalty": 0.0,
+        "score": 40.56891718304134
+      },
+      {
+        "route": [
+          "attacker",
+          "internet",
+          "mail_server",
+          "file_server",
+          "internal_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 40.07869518683189,
+        "retry_penalty": 0.0,
+        "score": 40.07869518683189
+      }
+    ],
+    "blocked_edges_avoided": [],
+    "retry_fallback": false,
+    "planning_tie_break": false,
+    "replan_trigger": "attempt_start",
+    "route_change_cause": "initial_plan",
+    "route_changed": true,
+    "event_index": 1,
+    "sequence_number": 1,
+    "event_id": "attack-a_strong_b_weak-seed123:1",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 1,
+    "phase_order": 5,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "route_replanned",
+    "simulation_timestamp": 1,
+    "elapsed_simulation_time": 1,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "action_selected",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:1",
+    "scenario": "a_strong_b_weak",
+    "from_node": "attacker",
+    "to_node": "internet",
+    "intended_target": "database",
+    "planned_route": [
+      "attacker",
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selection_reason": "adaptive_q_route_score",
+    "is_exploration": false,
+    "q_values": {
+      "internet": 11.55176477201957
+    },
+    "event_index": 2,
+    "sequence_number": 2,
+    "event_id": "attack-a_strong_b_weak-seed123:2",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 2,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "action_selected",
+    "simulation_timestamp": 2,
+    "elapsed_simulation_time": 2,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "decision_made",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:1",
+    "topology_id": "aae_v3_r2",
+    "step": 1,
+    "scenario": "a_strong_b_weak",
+    "from_node": "attacker",
+    "to_node": "internet",
+    "available_actions": [
+      "internet"
+    ],
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "attacker",
+      "defense_mode": false,
+      "progress_steps": 0
+    },
+    "q_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "attacker",
+      "defense_mode": false,
+      "progress_steps": 0
+    },
+    "simulation_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "attacker",
+      "defense_mode": false,
+      "progress_steps": 0,
+      "decision_count": 0
+    },
+    "prior_feedback": "NONE",
+    "q_values_before": {
+      "internet": 11.55176477201957
+    },
+    "selected_q_before": 11.55176477201957,
+    "epsilon": 0.0,
+    "greedy_action": "internet",
+    "is_tie": false,
+    "selection_reason": "adaptive_q_route_score",
+    "is_exploration": false,
+    "planned_route_before_feedback": [
+      "attacker",
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "planner_selection_reason": "adaptive_q_route_score",
+    "event_index": 3,
+    "sequence_number": 3,
+    "event_id": "attack-a_strong_b_weak-seed123:3",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 3,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "decision_made",
+    "simulation_timestamp": 3,
+    "elapsed_simulation_time": 3,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "defense_responded",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:1",
+    "scenario": "a_strong_b_weak",
+    "from_node": "attacker",
+    "requested_node": "internet",
+    "sensor_id": null,
+    "effective_detection_probability": 0.0,
+    "effective_blocking_probability": 0.0,
+    "sensor_enabled": false,
+    "outcome": "NOT_DETECTED",
+    "detected": false,
+    "transition_allowed": true,
+    "current_node_after": "internet",
+    "entered_node": "internet",
+    "attempted_node": "internet",
+    "reward": 1.0,
+    "reward_components": {
+      "defense_outcome": 1.0,
+      "target_reached_bonus": 0.0
+    },
+    "decision_count": 1,
+    "progress_steps": 1,
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "internet",
+      "defense_mode": false,
+      "progress_steps": 1
+    },
+    "defense_mode_after": false,
+    "defense_mode_before": false,
+    "progress_steps_after": 1,
+    "episode_status": "active",
+    "terminated": false,
+    "terminal_reason": "",
+    "planned_route_before_feedback": [
+      "attacker",
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "event_index": 4,
+    "sequence_number": 4,
+    "event_id": "attack-a_strong_b_weak-seed123:4",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 4,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "defense_responded",
+    "simulation_timestamp": 4,
+    "elapsed_simulation_time": 4,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "feedback_observed",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:1",
+    "scenario": "a_strong_b_weak",
+    "from_node": "attacker",
+    "attempted_node": "internet",
+    "outcome": "NOT_DETECTED",
+    "detected": false,
+    "transition_allowed": true,
+    "current_node_after": "internet",
+    "observed_feedback": "NOT_DETECTED",
+    "feedback_source": "defense_response",
+    "reward": 1.0,
+    "event_index": 5,
+    "sequence_number": 5,
+    "event_id": "attack-a_strong_b_weak-seed123:5",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 5,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "feedback_observed",
+    "simulation_timestamp": 5,
+    "elapsed_simulation_time": 5,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "q_updated",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:1",
+    "scenario": "a_strong_b_weak",
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "attacker",
+      "defense_mode": false,
+      "progress_steps": 0
+    },
+    "action": "internet",
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "internet",
+      "defense_mode": false,
+      "progress_steps": 1
+    },
+    "q_state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "internet",
+      "defense_mode": false,
+      "progress_steps": 1
+    },
+    "q_before": 11.55176477201957,
+    "selected_q_before": 11.55176477201957,
+    "q_after": 11.544900512144412,
+    "reward": 1.0,
+    "alpha": 0.1,
+    "gamma": 0.95,
+    "future_q": 11.034865445545261,
+    "target": 11.483122173267997,
+    "td_error": -0.0686425987515733,
+    "future_actions": [
+      "web_server",
+      "mail_server"
+    ],
+    "terminal_update": false,
+    "learning_update": true,
+    "skip_reason": null,
+    "planned_route_before_feedback": [
+      "attacker",
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_values_before": {
+      "internet": 11.55176477201957
+    },
+    "q_values_after": {
+      "internet": 11.544900512144412
+    },
+    "q_value_after": 11.544900512144412,
+    "intended_target": "database",
+    "event_index": 6,
+    "sequence_number": 6,
+    "event_id": "attack-a_strong_b_weak-seed123:6",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 6,
+    "phase_order": 3,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "q_updated",
+    "simulation_timestamp": 6,
+    "elapsed_simulation_time": 6,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "route_replanned",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:1",
+    "scenario": "a_strong_b_weak",
+    "from_node": "internet",
+    "target_node": "database",
+    "previous_route": [
+      "attacker",
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "expected_continuation": [
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selected_route": [
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_best_route_before": [
+      "attacker",
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_best_route": [
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selected_route_score": 33.5042398620428,
+    "q_best_route_score": 33.5042398620428,
+    "candidate_routes": [
+      {
+        "route": [
+          "internet",
+          "mail_server",
+          "file_server",
+          "internal_server",
+          "database"
+        ],
+        "q_score": 33.5042398620428,
+        "retry_penalty": 0.0,
+        "score": 33.5042398620428
+      },
+      {
+        "route": [
+          "internet",
+          "mail_server",
+          "authentication_server",
+          "internal_server",
+          "database"
+        ],
+        "q_score": 32.05294096984234,
+        "retry_penalty": 0.0,
+        "score": 32.05294096984234
+      },
+      {
+        "route": [
+          "internet",
+          "mail_server",
+          "file_server",
+          "database"
+        ],
+        "q_score": 31.19666487884659,
+        "retry_penalty": 0.0,
+        "score": 31.19666487884659
+      },
+      {
+        "route": [
+          "internet",
+          "mail_server",
+          "file_server",
+          "authentication_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 30.544370958970283,
+        "retry_penalty": 0.0,
+        "score": 30.544370958970283
+      },
+      {
+        "route": [
+          "internet",
+          "mail_server",
+          "file_server",
+          "internal_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 30.028347805065593,
+        "retry_penalty": 0.0,
+        "score": 30.028347805065593
+      }
+    ],
+    "blocked_edges_avoided": [],
+    "retry_fallback": false,
+    "planning_tie_break": false,
+    "q_preference_changed": true,
+    "route_changed": false,
+    "route_change_cause": "unchanged_continuation",
+    "replan_trigger": "defense_feedback",
+    "event_index": 8,
+    "sequence_number": 8,
+    "event_id": "attack-a_strong_b_weak-seed123:8",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 8,
+    "phase_order": 5,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "route_replanned",
+    "simulation_timestamp": 8,
+    "elapsed_simulation_time": 8,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "action_selected",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:2",
+    "scenario": "a_strong_b_weak",
+    "from_node": "internet",
+    "to_node": "mail_server",
+    "intended_target": "database",
+    "planned_route": [
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selection_reason": "adaptive_q_route_score",
+    "is_exploration": false,
+    "q_values": {
+      "web_server": 2.130580227150527,
+      "mail_server": 11.034865445545261
+    },
+    "event_index": 9,
+    "sequence_number": 9,
+    "event_id": "attack-a_strong_b_weak-seed123:9",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 9,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "action_selected",
+    "simulation_timestamp": 9,
+    "elapsed_simulation_time": 9,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "decision_made",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:2",
+    "topology_id": "aae_v3_r2",
+    "step": 2,
+    "scenario": "a_strong_b_weak",
+    "from_node": "internet",
+    "to_node": "mail_server",
+    "available_actions": [
+      "web_server",
+      "mail_server"
+    ],
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "internet",
+      "defense_mode": false,
+      "progress_steps": 1
+    },
+    "q_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "internet",
+      "defense_mode": false,
+      "progress_steps": 1
+    },
+    "simulation_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "internet",
+      "defense_mode": false,
+      "progress_steps": 1,
+      "decision_count": 1
+    },
+    "prior_feedback": "NONE",
+    "q_values_before": {
+      "web_server": 2.130580227150527,
+      "mail_server": 11.034865445545261
+    },
+    "selected_q_before": 11.034865445545261,
+    "epsilon": 0.0,
+    "greedy_action": "mail_server",
+    "is_tie": false,
+    "selection_reason": "adaptive_q_route_score",
+    "is_exploration": false,
+    "planned_route_before_feedback": [
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "planner_selection_reason": "adaptive_q_route_score",
+    "event_index": 10,
+    "sequence_number": 10,
+    "event_id": "attack-a_strong_b_weak-seed123:10",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 10,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "decision_made",
+    "simulation_timestamp": 10,
+    "elapsed_simulation_time": 10,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "defense_responded",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:2",
+    "scenario": "a_strong_b_weak",
+    "from_node": "internet",
+    "requested_node": "mail_server",
+    "sensor_id": "Sensor B",
+    "effective_detection_probability": 0.2,
+    "effective_blocking_probability": 0.1,
+    "sensor_enabled": true,
+    "outcome": "DETECTED",
+    "detected": true,
+    "transition_allowed": true,
+    "current_node_after": "mail_server",
+    "entered_node": "mail_server",
+    "attempted_node": "mail_server",
+    "reward": -1.0,
+    "reward_components": {
+      "defense_outcome": -1.0,
+      "target_reached_bonus": 0.0
+    },
+    "decision_count": 2,
+    "progress_steps": 2,
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "mail_server",
+      "defense_mode": true,
+      "progress_steps": 2
+    },
+    "defense_mode_after": true,
+    "defense_mode_before": false,
+    "progress_steps_after": 2,
+    "episode_status": "active",
+    "terminated": false,
+    "terminal_reason": "",
+    "planned_route_before_feedback": [
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "event_index": 11,
+    "sequence_number": 11,
+    "event_id": "attack-a_strong_b_weak-seed123:11",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 11,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "defense_responded",
+    "simulation_timestamp": 11,
+    "elapsed_simulation_time": 11,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "feedback_observed",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:2",
+    "scenario": "a_strong_b_weak",
+    "from_node": "internet",
+    "attempted_node": "mail_server",
+    "outcome": "DETECTED",
+    "detected": true,
+    "transition_allowed": true,
+    "current_node_after": "mail_server",
+    "observed_feedback": "DETECTED",
+    "feedback_source": "defense_response",
+    "reward": -1.0,
+    "event_index": 12,
+    "sequence_number": 12,
+    "event_id": "attack-a_strong_b_weak-seed123:12",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 12,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "feedback_observed",
+    "simulation_timestamp": 12,
+    "elapsed_simulation_time": 12,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "q_updated",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:2",
+    "scenario": "a_strong_b_weak",
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "internet",
+      "defense_mode": false,
+      "progress_steps": 1
+    },
+    "action": "mail_server",
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "mail_server",
+      "defense_mode": true,
+      "progress_steps": 2
+    },
+    "q_state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "mail_server",
+      "defense_mode": false,
+      "progress_steps": 2
+    },
+    "q_before": 11.034865445545261,
+    "selected_q_before": 11.034865445545261,
+    "q_after": 10.854808844357523,
+    "reward": -1.0,
+    "alpha": 0.1,
+    "gamma": 0.95,
+    "future_q": 10.772946772281976,
+    "target": 9.234299433667877,
+    "td_error": -1.8005660118773843,
+    "future_actions": [
+      "authentication_server",
+      "file_server"
+    ],
+    "terminal_update": false,
+    "learning_update": true,
+    "skip_reason": null,
+    "planned_route_before_feedback": [
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_values_before": {
+      "web_server": 2.130580227150527,
+      "mail_server": 11.034865445545261
+    },
+    "q_values_after": {
+      "web_server": 2.130580227150527,
+      "mail_server": 10.854808844357523
+    },
+    "q_value_after": 10.854808844357523,
+    "intended_target": "database",
+    "event_index": 13,
+    "sequence_number": 13,
+    "event_id": "attack-a_strong_b_weak-seed123:13",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 13,
+    "phase_order": 3,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "q_updated",
+    "simulation_timestamp": 13,
+    "elapsed_simulation_time": 13,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "route_replanned",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:2",
+    "scenario": "a_strong_b_weak",
+    "from_node": "mail_server",
+    "target_node": "database",
+    "previous_route": [
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "expected_continuation": [
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selected_route": [
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_best_route_before": [
+      "internet",
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_best_route": [
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selected_route_score": 23.651973069997418,
+    "q_best_route_score": 23.651973069997418,
+    "candidate_routes": [
+      {
+        "route": [
+          "mail_server",
+          "file_server",
+          "internal_server",
+          "database"
+        ],
+        "q_score": 23.651973069997418,
+        "retry_penalty": 0.0,
+        "score": 23.651973069997418
+      },
+      {
+        "route": [
+          "mail_server",
+          "authentication_server",
+          "internal_server",
+          "database"
+        ],
+        "q_score": 22.12429002557587,
+        "retry_penalty": 0.0,
+        "score": 22.12429002557587
+      },
+      {
+        "route": [
+          "mail_server",
+          "file_server",
+          "database"
+        ],
+        "q_score": 21.222946771896137,
+        "retry_penalty": 0.0,
+        "score": 21.222946771896137
+      },
+      {
+        "route": [
+          "mail_server",
+          "file_server",
+          "authentication_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 20.536321593078974,
+        "retry_penalty": 0.0,
+        "score": 20.536321593078974
+      },
+      {
+        "route": [
+          "mail_server",
+          "file_server",
+          "internal_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 19.99313932581088,
+        "retry_penalty": 0.0,
+        "score": 19.99313932581088
+      }
+    ],
+    "blocked_edges_avoided": [],
+    "retry_fallback": false,
+    "planning_tie_break": false,
+    "q_preference_changed": true,
+    "route_changed": false,
+    "route_change_cause": "unchanged_continuation",
+    "replan_trigger": "defense_feedback",
+    "event_index": 15,
+    "sequence_number": 15,
+    "event_id": "attack-a_strong_b_weak-seed123:15",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 15,
+    "phase_order": 5,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "route_replanned",
+    "simulation_timestamp": 15,
+    "elapsed_simulation_time": 15,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "action_selected",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:3",
+    "scenario": "a_strong_b_weak",
+    "from_node": "mail_server",
+    "to_node": "file_server",
+    "intended_target": "database",
+    "planned_route": [
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selection_reason": "adaptive_q_route_score",
+    "is_exploration": false,
+    "q_values": {
+      "authentication_server": 5.504571713760524,
+      "file_server": 10.772946772281976
+    },
+    "event_index": 16,
+    "sequence_number": 16,
+    "event_id": "attack-a_strong_b_weak-seed123:16",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 16,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "action_selected",
+    "simulation_timestamp": 16,
+    "elapsed_simulation_time": 16,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "decision_made",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:3",
+    "topology_id": "aae_v3_r2",
+    "step": 3,
+    "scenario": "a_strong_b_weak",
+    "from_node": "mail_server",
+    "to_node": "file_server",
+    "available_actions": [
+      "authentication_server",
+      "file_server"
+    ],
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "mail_server",
+      "defense_mode": false,
+      "progress_steps": 2
+    },
+    "q_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "mail_server",
+      "defense_mode": false,
+      "progress_steps": 2
+    },
+    "simulation_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "mail_server",
+      "defense_mode": true,
+      "progress_steps": 2,
+      "decision_count": 2
+    },
+    "prior_feedback": "NONE",
+    "q_values_before": {
+      "authentication_server": 5.504571713760524,
+      "file_server": 10.772946772281976
+    },
+    "selected_q_before": 10.772946772281976,
+    "epsilon": 0.0,
+    "greedy_action": "file_server",
+    "is_tie": false,
+    "selection_reason": "adaptive_q_route_score",
+    "is_exploration": false,
+    "planned_route_before_feedback": [
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "planner_selection_reason": "adaptive_q_route_score",
+    "event_index": 17,
+    "sequence_number": 17,
+    "event_id": "attack-a_strong_b_weak-seed123:17",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 17,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "decision_made",
+    "simulation_timestamp": 17,
+    "elapsed_simulation_time": 17,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "defense_responded",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:3",
+    "scenario": "a_strong_b_weak",
+    "from_node": "mail_server",
+    "requested_node": "file_server",
+    "sensor_id": "Sensor B",
+    "effective_detection_probability": 0.2,
+    "effective_blocking_probability": 0.1,
+    "sensor_enabled": true,
+    "outcome": "NOT_DETECTED",
+    "detected": false,
+    "transition_allowed": true,
+    "current_node_after": "file_server",
+    "entered_node": "file_server",
+    "attempted_node": "file_server",
+    "reward": 1.0,
+    "reward_components": {
+      "defense_outcome": 1.0,
+      "target_reached_bonus": 0.0
+    },
+    "decision_count": 3,
+    "progress_steps": 3,
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": true,
+      "progress_steps": 3
+    },
+    "defense_mode_after": true,
+    "defense_mode_before": true,
+    "progress_steps_after": 3,
+    "episode_status": "active",
+    "terminated": false,
+    "terminal_reason": "",
+    "planned_route_before_feedback": [
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "event_index": 18,
+    "sequence_number": 18,
+    "event_id": "attack-a_strong_b_weak-seed123:18",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 18,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "defense_responded",
+    "simulation_timestamp": 18,
+    "elapsed_simulation_time": 18,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "feedback_observed",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:3",
+    "scenario": "a_strong_b_weak",
+    "from_node": "mail_server",
+    "attempted_node": "file_server",
+    "outcome": "NOT_DETECTED",
+    "detected": false,
+    "transition_allowed": true,
+    "current_node_after": "file_server",
+    "observed_feedback": "NOT_DETECTED",
+    "feedback_source": "defense_response",
+    "reward": 1.0,
+    "event_index": 19,
+    "sequence_number": 19,
+    "event_id": "attack-a_strong_b_weak-seed123:19",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 19,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "feedback_observed",
+    "simulation_timestamp": 19,
+    "elapsed_simulation_time": 19,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "q_updated",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:3",
+    "scenario": "a_strong_b_weak",
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "mail_server",
+      "defense_mode": false,
+      "progress_steps": 2
+    },
+    "action": "file_server",
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": true,
+      "progress_steps": 3
+    },
+    "q_state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": false,
+      "progress_steps": 3
+    },
+    "q_before": 10.772946772281976,
+    "selected_q_before": 10.772946772281976,
+    "q_after": 10.840652095015194,
+    "reward": 1.0,
+    "alpha": 0.1,
+    "gamma": 0.95,
+    "future_q": 10.999999999593854,
+    "target": 11.44999999961416,
+    "td_error": 0.6770532273321841,
+    "future_actions": [
+      "database",
+      "mail_server",
+      "authentication_server",
+      "application_server",
+      "internal_server"
+    ],
+    "terminal_update": false,
+    "learning_update": true,
+    "skip_reason": null,
+    "planned_route_before_feedback": [
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_values_before": {
+      "authentication_server": 5.504571713760524,
+      "file_server": 10.772946772281976
+    },
+    "q_values_after": {
+      "authentication_server": 5.504571713760524,
+      "file_server": 10.840652095015194
+    },
+    "q_value_after": 10.840652095015194,
+    "intended_target": "database",
+    "event_index": 20,
+    "sequence_number": 20,
+    "event_id": "attack-a_strong_b_weak-seed123:20",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 20,
+    "phase_order": 3,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "q_updated",
+    "simulation_timestamp": 20,
+    "elapsed_simulation_time": 20,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "route_replanned",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:3",
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "target_node": "database",
+    "previous_route": [
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "expected_continuation": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selected_route": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_best_route_before": [
+      "mail_server",
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_best_route": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selected_route_score": 13.556869787068887,
+    "q_best_route_score": 13.556869787068887,
+    "candidate_routes": [
+      {
+        "route": [
+          "file_server",
+          "internal_server",
+          "database"
+        ],
+        "q_score": 13.556869787068887,
+        "retry_penalty": 0.0,
+        "score": 13.556869787068887
+      },
+      {
+        "route": [
+          "file_server",
+          "database"
+        ],
+        "q_score": 10.999999999593854,
+        "retry_penalty": 0.0,
+        "score": 10.999999999593854
+      },
+      {
+        "route": [
+          "file_server",
+          "authentication_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 10.277236653470526,
+        "retry_penalty": 0.0,
+        "score": 10.277236653470526
+      },
+      {
+        "route": [
+          "file_server",
+          "internal_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 9.705465845819898,
+        "retry_penalty": 0.0,
+        "score": 9.705465845819898
+      },
+      {
+        "route": [
+          "file_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 6.9084036840000005,
+        "retry_penalty": 0.0,
+        "score": 6.9084036840000005
+      }
+    ],
+    "blocked_edges_avoided": [],
+    "retry_fallback": false,
+    "planning_tie_break": false,
+    "q_preference_changed": true,
+    "route_changed": false,
+    "route_change_cause": "unchanged_continuation",
+    "replan_trigger": "defense_feedback",
+    "event_index": 22,
+    "sequence_number": 22,
+    "event_id": "attack-a_strong_b_weak-seed123:22",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 22,
+    "phase_order": 5,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "route_replanned",
+    "simulation_timestamp": 22,
+    "elapsed_simulation_time": 22,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "action_selected",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:4",
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "to_node": "internal_server",
+    "intended_target": "database",
+    "planned_route": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selection_reason": "adaptive_q_route_score",
+    "is_exploration": false,
+    "q_values": {
+      "database": 10.999999999593854,
+      "mail_server": 1.3030702362699977,
+      "authentication_server": 1.3285185290510237,
+      "application_server": 2.011962134,
+      "internal_server": 3.429807750367398
+    },
+    "event_index": 23,
+    "sequence_number": 23,
+    "event_id": "attack-a_strong_b_weak-seed123:23",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 23,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "action_selected",
+    "simulation_timestamp": 23,
+    "elapsed_simulation_time": 23,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "decision_made",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:4",
+    "topology_id": "aae_v3_r2",
+    "step": 4,
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "to_node": "internal_server",
+    "available_actions": [
+      "database",
+      "mail_server",
+      "authentication_server",
+      "application_server",
+      "internal_server"
+    ],
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": false,
+      "progress_steps": 3
+    },
+    "q_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": false,
+      "progress_steps": 3
+    },
+    "simulation_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": true,
+      "progress_steps": 3,
+      "decision_count": 3
+    },
+    "prior_feedback": "NONE",
+    "q_values_before": {
+      "database": 10.999999999593854,
+      "mail_server": 1.3030702362699977,
+      "authentication_server": 1.3285185290510237,
+      "application_server": 2.011962134,
+      "internal_server": 3.429807750367398
+    },
+    "selected_q_before": 3.429807750367398,
+    "epsilon": 0.0,
+    "greedy_action": "database",
+    "is_tie": false,
+    "selection_reason": "adaptive_q_route_score",
+    "is_exploration": false,
+    "planned_route_before_feedback": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "planner_selection_reason": "adaptive_q_route_score",
+    "event_index": 24,
+    "sequence_number": 24,
+    "event_id": "attack-a_strong_b_weak-seed123:24",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 24,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "decision_made",
+    "simulation_timestamp": 24,
+    "elapsed_simulation_time": 24,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "defense_responded",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:4",
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "requested_node": "internal_server",
+    "sensor_id": "Sensor A",
+    "effective_detection_probability": 0.8,
+    "effective_blocking_probability": 0.3,
+    "sensor_enabled": true,
+    "outcome": "BLOCKED",
+    "detected": true,
+    "transition_allowed": false,
+    "current_node_after": "file_server",
+    "entered_node": null,
+    "attempted_node": "internal_server",
+    "reward": -5.0,
+    "reward_components": {
+      "defense_outcome": -5.0,
+      "target_reached_bonus": 0.0
+    },
+    "decision_count": 4,
+    "progress_steps": 3,
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": true,
+      "progress_steps": 3
+    },
+    "defense_mode_after": true,
+    "defense_mode_before": true,
+    "progress_steps_after": 3,
+    "episode_status": "active",
+    "terminated": false,
+    "terminal_reason": "",
+    "planned_route_before_feedback": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "event_index": 25,
+    "sequence_number": 25,
+    "event_id": "attack-a_strong_b_weak-seed123:25",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 25,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "defense_responded",
+    "simulation_timestamp": 25,
+    "elapsed_simulation_time": 25,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "feedback_observed",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:4",
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "attempted_node": "internal_server",
+    "outcome": "BLOCKED",
+    "detected": true,
+    "transition_allowed": false,
+    "current_node_after": "file_server",
+    "observed_feedback": "BLOCKED",
+    "feedback_source": "defense_response",
+    "reward": -5.0,
+    "event_index": 26,
+    "sequence_number": 26,
+    "event_id": "attack-a_strong_b_weak-seed123:26",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 26,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "feedback_observed",
+    "simulation_timestamp": 26,
+    "elapsed_simulation_time": 26,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "q_updated",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:4",
+    "scenario": "a_strong_b_weak",
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": false,
+      "progress_steps": 3
+    },
+    "action": "internal_server",
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": true,
+      "progress_steps": 3
+    },
+    "q_state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": false,
+      "progress_steps": 3
+    },
+    "q_before": 3.429807750367398,
+    "selected_q_before": 3.429807750367398,
+    "q_after": 3.631826975292074,
+    "reward": -5.0,
+    "alpha": 0.1,
+    "gamma": 0.95,
+    "future_q": 10.999999999593854,
+    "target": 5.44999999961416,
+    "td_error": 2.0201922492467626,
+    "future_actions": [
+      "database",
+      "mail_server",
+      "authentication_server",
+      "application_server",
+      "internal_server"
+    ],
+    "terminal_update": false,
+    "learning_update": true,
+    "skip_reason": null,
+    "planned_route_before_feedback": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_values_before": {
+      "database": 10.999999999593854,
+      "mail_server": 1.3030702362699977,
+      "authentication_server": 1.3285185290510237,
+      "application_server": 2.011962134,
+      "internal_server": 3.429807750367398
+    },
+    "q_values_after": {
+      "database": 10.999999999593854,
+      "mail_server": 1.3030702362699977,
+      "authentication_server": 1.3285185290510237,
+      "application_server": 2.011962134,
+      "internal_server": 3.631826975292074
+    },
+    "q_value_after": 3.631826975292074,
+    "intended_target": "database",
+    "event_index": 27,
+    "sequence_number": 27,
+    "event_id": "attack-a_strong_b_weak-seed123:27",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 27,
+    "phase_order": 3,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "q_updated",
+    "simulation_timestamp": 27,
+    "elapsed_simulation_time": 27,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "route_replanned",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:4",
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "target_node": "database",
+    "previous_route": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "expected_continuation": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selected_route": [
+      "file_server",
+      "database"
+    ],
+    "q_best_route_before": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "q_best_route": [
+      "file_server",
+      "internal_server",
+      "database"
+    ],
+    "selected_route_score": 10.999999999593854,
+    "q_best_route_score": 13.758889011993563,
+    "candidate_routes": [
+      {
+        "route": [
+          "file_server",
+          "database"
+        ],
+        "q_score": 10.999999999593854,
+        "retry_penalty": 0.0,
+        "score": 10.999999999593854
+      },
+      {
+        "route": [
+          "file_server",
+          "authentication_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 10.277236653470526,
+        "retry_penalty": 0.0,
+        "score": 10.277236653470526
+      },
+      {
+        "route": [
+          "file_server",
+          "application_server",
+          "database"
+        ],
+        "q_score": 6.9084036840000005,
+        "retry_penalty": 0.0,
+        "score": 6.9084036840000005
+      },
+      {
+        "route": [
+          "file_server",
+          "authentication_server",
+          "application_server",
+          "internal_server",
+          "database"
+        ],
+        "q_score": 6.7516884330180265,
+        "retry_penalty": 0.0,
+        "score": 6.7516884330180265
+      },
+      {
+        "route": [
+          "file_server",
+          "mail_server",
+          "authentication_server",
+          "application_server",
+          "internal_server",
+          "database"
+        ],
+        "q_score": 6.420729320984957,
+        "retry_penalty": 0.0,
+        "score": 6.420729320984957
+      }
+    ],
+    "blocked_edges_avoided": [
+      [
+        "file_server",
+        "internal_server"
+      ]
+    ],
+    "retry_fallback": false,
+    "planning_tie_break": false,
+    "q_preference_changed": false,
+    "route_changed": true,
+    "route_change_cause": "temporary_block_avoidance",
+    "replan_trigger": "defense_feedback",
+    "event_index": 29,
+    "sequence_number": 29,
+    "event_id": "attack-a_strong_b_weak-seed123:29",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 29,
+    "phase_order": 5,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "route_replanned",
+    "simulation_timestamp": 29,
+    "elapsed_simulation_time": 29,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "action_selected",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:5",
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "to_node": "database",
+    "intended_target": "database",
+    "planned_route": [
+      "file_server",
+      "database"
+    ],
+    "selection_reason": "temporary_block_avoidance",
+    "is_exploration": false,
+    "q_values": {
+      "database": 10.999999999593854,
+      "mail_server": 1.3030702362699977,
+      "authentication_server": 1.3285185290510237,
+      "application_server": 2.011962134,
+      "internal_server": 3.631826975292074
+    },
+    "event_index": 30,
+    "sequence_number": 30,
+    "event_id": "attack-a_strong_b_weak-seed123:30",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 30,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "action_selected",
+    "simulation_timestamp": 30,
+    "elapsed_simulation_time": 30,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "decision_made",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:5",
+    "topology_id": "aae_v3_r2",
+    "step": 5,
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "to_node": "database",
+    "available_actions": [
+      "database",
+      "mail_server",
+      "authentication_server",
+      "application_server",
+      "internal_server"
+    ],
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": false,
+      "progress_steps": 3
+    },
+    "q_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": false,
+      "progress_steps": 3
+    },
+    "simulation_state": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": true,
+      "progress_steps": 3,
+      "decision_count": 4
+    },
+    "prior_feedback": "BLOCKED",
+    "q_values_before": {
+      "database": 10.999999999593854,
+      "mail_server": 1.3030702362699977,
+      "authentication_server": 1.3285185290510237,
+      "application_server": 2.011962134,
+      "internal_server": 3.631826975292074
+    },
+    "selected_q_before": 10.999999999593854,
+    "epsilon": 0.0,
+    "greedy_action": "database",
+    "is_tie": false,
+    "selection_reason": "temporary_block_avoidance",
+    "is_exploration": false,
+    "planned_route_before_feedback": [
+      "file_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "planner_selection_reason": "temporary_block_avoidance",
+    "event_index": 31,
+    "sequence_number": 31,
+    "event_id": "attack-a_strong_b_weak-seed123:31",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 31,
+    "phase_order": 1,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "decision_made",
+    "simulation_timestamp": 31,
+    "elapsed_simulation_time": 31,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "defense_responded",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:5",
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "requested_node": "database",
+    "sensor_id": "Sensor C",
+    "effective_detection_probability": 0.0,
+    "effective_blocking_probability": 0.0,
+    "sensor_enabled": false,
+    "outcome": "NOT_DETECTED",
+    "detected": false,
+    "transition_allowed": true,
+    "current_node_after": "database",
+    "entered_node": "database",
+    "attempted_node": "database",
+    "reward": 11.0,
+    "reward_components": {
+      "defense_outcome": 1.0,
+      "target_reached_bonus": 10.0
+    },
+    "decision_count": 5,
+    "progress_steps": 4,
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "database",
+      "defense_mode": true,
+      "progress_steps": 4
+    },
+    "defense_mode_after": true,
+    "defense_mode_before": true,
+    "progress_steps_after": 4,
+    "episode_status": "terminated",
+    "terminated": true,
+    "terminal_reason": "reached_database",
+    "planned_route_before_feedback": [
+      "file_server",
+      "database"
+    ],
+    "intended_target": "database",
+    "event_index": 32,
+    "sequence_number": 32,
+    "event_id": "attack-a_strong_b_weak-seed123:32",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 32,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "defense_responded",
+    "simulation_timestamp": 32,
+    "elapsed_simulation_time": 32,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "feedback_observed",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:5",
+    "scenario": "a_strong_b_weak",
+    "from_node": "file_server",
+    "attempted_node": "database",
+    "outcome": "NOT_DETECTED",
+    "detected": false,
+    "transition_allowed": true,
+    "current_node_after": "database",
+    "observed_feedback": "NOT_DETECTED",
+    "feedback_source": "defense_response",
+    "reward": 11.0,
+    "event_index": 33,
+    "sequence_number": 33,
+    "event_id": "attack-a_strong_b_weak-seed123:33",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 33,
+    "phase_order": 2,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "feedback_observed",
+    "simulation_timestamp": 33,
+    "elapsed_simulation_time": 33,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "q_updated",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "decision_id": "attack-a_strong_b_weak-seed123:attempt:1:decision:5",
+    "scenario": "a_strong_b_weak",
+    "state": {
+      "scenario": "a_strong_b_weak",
+      "node": "file_server",
+      "defense_mode": false,
+      "progress_steps": 3
+    },
+    "action": "database",
+    "state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "database",
+      "defense_mode": true,
+      "progress_steps": 4
+    },
+    "q_state_after": {
+      "scenario": "a_strong_b_weak",
+      "node": "database",
+      "defense_mode": false,
+      "progress_steps": 4
+    },
+    "q_before": 10.999999999593854,
+    "selected_q_before": 10.999999999593854,
+    "q_after": 10.999999999634468,
+    "reward": 11.0,
+    "alpha": 0.1,
+    "gamma": 0.95,
+    "future_q": 0.0,
+    "target": 11.0,
+    "td_error": 4.0614622776047327e-10,
+    "future_actions": [],
+    "terminal_update": true,
+    "learning_update": true,
+    "skip_reason": null,
+    "planned_route_before_feedback": [
+      "file_server",
+      "database"
+    ],
+    "q_values_before": {
+      "database": 10.999999999593854,
+      "mail_server": 1.3030702362699977,
+      "authentication_server": 1.3285185290510237,
+      "application_server": 2.011962134,
+      "internal_server": 3.631826975292074
+    },
+    "q_values_after": {
+      "database": 10.999999999634468,
+      "mail_server": 1.3030702362699977,
+      "authentication_server": 1.3285185290510237,
+      "application_server": 2.011962134,
+      "internal_server": 3.631826975292074
+    },
+    "q_value_after": 10.999999999634468,
+    "intended_target": "database",
+    "event_index": 34,
+    "sequence_number": 34,
+    "event_id": "attack-a_strong_b_weak-seed123:34",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 34,
+    "phase_order": 3,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "q_updated",
+    "simulation_timestamp": 34,
+    "elapsed_simulation_time": 34,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "attempt_terminated",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "scenario": "a_strong_b_weak",
+    "terminal_reason": "reached_database",
+    "final_node": "database",
+    "decision_count": 5,
+    "reached_database": true,
+    "actual_path": [
+      "attacker",
+      "internet",
+      "mail_server",
+      "file_server",
+      "database"
+    ],
+    "event_index": 36,
+    "sequence_number": 36,
+    "event_id": "attack-a_strong_b_weak-seed123:36",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 36,
+    "phase_order": 7,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "attempt_terminated",
+    "simulation_timestamp": 36,
+    "elapsed_simulation_time": 36,
+    "experiment_version": "aae_v3_r2"
+  },
+  {
+    "event_type": "attempt_end",
+    "run_id": "attack-a_strong_b_weak-seed123",
+    "attempt": 1,
+    "attempt_id": "attack-a_strong_b_weak-seed123:attempt:1",
+    "scenario": "a_strong_b_weak",
+    "final_node": "database",
+    "terminal_reason": "reached_database",
+    "steps": 5,
+    "decision_count": 5,
+    "progress_steps": 4,
+    "blocked_transitions": 1,
+    "topology_id": "aae_v3_r2",
+    "total_reward": 7.0,
+    "reached_database": true,
+    "route_choice": "",
+    "route_outcome": "NONE",
+    "event_index": 37,
+    "sequence_number": 37,
+    "event_id": "attack-a_strong_b_weak-seed123:37",
+    "schema_version": 2,
+    "event_schema_version": 2,
+    "simulation_tick": 37,
+    "phase_order": 8,
+    "model_variant": "aae_v3_r2_adaptive_replanning_v1",
+    "event_phase": "attempt_ended",
+    "simulation_timestamp": 37,
+    "elapsed_simulation_time": 37,
+    "experiment_version": "aae_v3_r2"
+  }
+]

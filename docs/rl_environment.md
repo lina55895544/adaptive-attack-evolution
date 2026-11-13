@@ -8,12 +8,15 @@ contacted or modified.
 
 ## Graph
 
-Six nodes and six directed edges (`src/network_model.py`):
+`src/network_model.py` exposes several versioned graphs. The original `aae_v1`
+has six nodes and six directed edges:
 
 `attacker -> internet -> web_server -> {internal_server, server_b} -> database`
 
-`internal_server` is guarded by Sensor A. `server_b` is guarded by Sensor B.
-`database` is the target. Transitions into nodes without a sensor always
+In `aae_v1`, `internal_server` is guarded by Sensor A and `server_b` by Sensor B.
+`database` is the target. The expanded `aae_v3_r2` graph has nine nodes and 24
+directed edges, including cycles; its topology and sensor mappings are described
+in [network_design.md](network_design.md). Transitions into unguarded nodes always
 return `NOT_DETECTED`.
 
 ## State
@@ -43,19 +46,23 @@ Implemented in `src/defense_model.py` and `SimulationEnvironment.step`.
 | --- | --- | --- | --- |
 | `NOT_DETECTED` | yes | yes | |
 | `DETECTED` | yes | yes | The defense saw the transition but did not stop it. |
-| `BLOCKED` | **no** | **no** | The current node is unchanged. The destination is never entered. |
+| `BLOCKED` | **no** | **yes, unless the decision cap is reached** | The current node and successful-movement count are unchanged. The destination is never entered. |
 
-`DETECTED` is not treated as blocking. Only `BLOCKED` ends an attempt through
-the defense.
+`BLOCKED` rejects one edge but does not by itself terminate an attempt. The agent
+may try another outgoing edge from the same node. The decision cap can terminate
+the attempt after a block. `DETECTED` allows the move and does not terminate it.
 
 ## Termination
 
 An attempt ends with one of these `terminal_reason` values:
 
-- `blocked`: the transition was BLOCKED. `current_node` stays at the origin.
 - `reached_database`: an allowed transition entered `database`.
 - `dead_end`: the new node has no successors.
-- `max_steps`: the step limit was reached.
+- `max_decisions`: the decision limit was reached (including on a blocked action).
+
+The stored `SimulationState` field is named `steps`; it counts attempted decisions.
+`progress_steps` in the Q state key counts successful movement. A blocked decision
+increments the former while leaving the latter unchanged.
 
 A new attempt starts with `SimulationEnvironment.reset()` or a new environment.
 Resetting clears the event log, `terminal_reason` and defense boost, but not the

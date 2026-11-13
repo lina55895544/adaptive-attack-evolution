@@ -8,6 +8,7 @@ Evaluation owner) should confirm them BEFORE any experiment is run.
 from dataclasses import dataclass
 
 from src.defense_model import DefenseModel, SensorProfile
+from src.network_model import TOPOLOGY_V3_FAMILY
 
 
 @dataclass(frozen=True)
@@ -82,11 +83,20 @@ def get_scenario(name):
     return ALL_SCENARIOS[name]
 
 
-def build_defense(name, seed=None):
+def build_defense(name, seed=None, topology_id="aae_v1", sensor_c_enabled=False,
+                  sensor_c_detect_prob=0.5, sensor_c_block_prob=0.2):
     scenario = get_scenario(name)
+    sensors = dict(scenario.sensors)
+    disabled_sensors = set()
+    if topology_id in TOPOLOGY_V3_FAMILY:
+        if sensor_c_enabled:
+            sensors["Sensor C"] = SensorProfile(sensor_c_detect_prob, sensor_c_block_prob)
+        else:
+            disabled_sensors.add("Sensor C")
 
     return DefenseModel(
-        sensors=scenario.sensors,
+        sensors=sensors,
         seed=seed,
         detection_boost=scenario.detection_boost,
+        disabled_sensors=disabled_sensors,
     )

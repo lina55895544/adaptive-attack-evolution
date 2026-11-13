@@ -23,6 +23,16 @@ def test_train_agent_creates_output_files(tmp_path):
     assert (tmp_path / "run_config.json").exists()
 
 
+def test_training_progress_callback_reports_completed_episodes(tmp_path):
+    progress = []
+    train_agent(episodes=3, max_steps=3, seed=9, output_dir=str(tmp_path),
+                progress_callback=lambda episode, total, result:
+                progress.append((episode, total, result["scenario"])))
+
+    assert [row[:2] for row in progress] == [(1, 3), (2, 3), (3, 3)]
+    assert all(row[2] in TRAIN_SCENARIOS for row in progress)
+
+
 def test_training_results_have_expected_columns(tmp_path):
     train_agent(
         episodes=2,

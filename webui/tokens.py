@@ -54,51 +54,37 @@ DARK = {
     "shadow": "0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px -14px rgba(0, 0, 0, 0.6)",
 }
 LIGHT = {
-   "bg": "#F8F7F4",
-"bg_2": "#F0F0ED",
-"card": "#FFFFFF",
-   "elevated": "#FAFAF8",
+    "bg": "#F5F7FB",
+    "bg_2": "#EDF1F7",
+    "card": "#FFFFFF",
+    "elevated": "#F8FAFD",
     "input": "#FFFFFF",
-    "sidebar": "#F3F2EF",
-
-    "border": "#DCE3EF",
-    "border_strong": "#C5D2E6",
-
-    "text": "#010D24",
-    "muted": "#10006C",
-    "subtle": "#71809A",
-    "inactive": "#A5B2C8",
-
-    "primary": "#456BD0",
-    "primary_hover": "#3659BA",
-    "primary_soft": "rgba(69, 107, 208, 0.10)",
-
-    "secondary": "#2789A5",
-    "secondary_soft": "rgba(39, 137, 165, 0.10)",
-
-    "violet": "#8C83C9",
-    "violet_soft": "rgba(140, 131, 201, 0.10)",
-
-    "magenta": "#A66BAF",
-    "magenta_soft": "rgba(166, 107, 175, 0.10)",
-
-    "success": "#2F8F6F",
-    "success_soft": "rgba(47, 143, 111, 0.10)",
-
-    "warning": "#B0701F",
-    "warning_soft": "rgba(176, 112, 31, 0.10)",
-
-    "error": "#CC4A63",
-    "error_soft": "rgba(204, 74, 99, 0.09)",
-
-  "grid": "rgba(69, 107, 208, 0.10)",
-    "hover": "#ECEFEB",
-    "header_fade": "rgba(248, 247, 244, 0)",
-
-    "shadow": (
-        "0 1px 3px rgba(38, 54, 83, 0.06), "
-        "0 12px 26px -16px rgba(38, 54, 83, 0.20)"
-    ),
+    "sidebar": "#F0F3F8",
+    "border": "#D9E1EC",
+    "border_strong": "#B9C7D9",
+    "text": "#17243A",
+    "muted": "#43536B",
+    "subtle": "#63748C",
+    "inactive": "#8998AB",
+    "primary": "#355FC4",
+    "primary_hover": "#294FA9",
+    "primary_soft": "rgba(53, 95, 196, 0.11)",
+    "secondary": "#087E98",
+    "secondary_soft": "rgba(8, 126, 152, 0.11)",
+    "violet": "#6953B8",
+    "violet_soft": "rgba(105, 83, 184, 0.11)",
+    "magenta": "#A64C91",
+    "magenta_soft": "rgba(166, 76, 145, 0.10)",
+    "success": "#16734F",
+    "success_soft": "rgba(22, 115, 79, 0.10)",
+    "warning": "#925700",
+    "warning_soft": "rgba(146, 87, 0, 0.11)",
+    "error": "#B9364C",
+    "error_soft": "rgba(185, 54, 76, 0.10)",
+    "grid": "rgba(72, 97, 133, 0.08)",
+    "hover": "#E8EDF5",
+    "header_fade": "rgba(245, 247, 251, 0)",
+    "shadow": "0 1px 3px rgba(29, 48, 77, 0.06), 0 12px 26px -16px rgba(29, 48, 77, 0.18)",
 }
 
 

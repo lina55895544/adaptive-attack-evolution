@@ -30,6 +30,7 @@ def test_expected_files_exist(tiny_run):
         "training_scenario_aware/q_table.json",
         "training_scenario_aware/training_results.csv",
         "training_scenario_aware/event_log.json",
+        "training_scenario_aware/events.json",
         "training_scenario_aware/run_config.json",
         "training_scenario_agnostic/q_table.json",
         "attack_evolution/a_strong_b_weak/attempt_log.csv",
@@ -54,6 +55,27 @@ def test_manifest_hashes_match_files(tiny_run):
     for relative, digest in manifest["files"].items():
         actual = hashlib.sha256((tiny_run / relative).read_bytes()).hexdigest()
         assert actual == digest, relative
+
+
+def test_v2_experiment_emits_ordered_phase_events(tiny_run):
+    events = json.loads((tiny_run / "training_scenario_aware/events.json").read_text(encoding="utf-8"))
+    assert [e["sequence_number"] for e in events] == list(range(len(events)))
+    assert all(e["event_schema_version"] == 2 for e in events)
+    assert all(e["schema_version"] == 2 for e in events)
+    assert all(isinstance(e["phase_order"], int) for e in events)
+    decisions = [e for e in events if e["event_type"] == "decision_made"]
+    assert decisions
+    for decision in decisions:
+        linked = [e for e in events if e.get("decision_id") == decision["decision_id"]]
+        assert [e["event_type"] for e in linked] == ["decision_made", "defense_responded", "q_updated"]
+        response, update = linked[1:]
+        assert decision["sequence_number"] < response["sequence_number"] < update["sequence_number"]
+        assert "outcome" not in decision
+        assert response["effective_detection_probability"] >= 0
+        assert response["effective_blocking_probability"] >= 0
+        if response["outcome"] == "BLOCKED":
+            assert response["current_node_after"] == decision["from_node"]
+            assert response["entered_node"] is None
 
 
 def test_evaluation_has_held_out_and_control_rows(tiny_run):

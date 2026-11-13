@@ -5,6 +5,8 @@ source of its numbers in the caption that the page writes next to it.
 """
 
 import altair as alt
+import pandas as pd
+from src.timeline import decision_events
 
 from webui.tokens import palette
 
@@ -133,6 +135,68 @@ def line_chart(frame, x, y, series, colours, title, x_title, y_title, height=280
     return _style(alt.layer(lines, points).properties(title=title, height=height))
 
 
+def attack_activity_chart(frame, events, colours, title="Recorded attack activity"):
+    """Cumulative movement/detection/block/Q lines with event-index annotations."""
+    line_data = alt.Chart(frame).encode(
+        x=alt.X("event_index:Q", title="Recorded event index",
+                axis=alt.Axis(tickMinStep=1)),
+        y=alt.Y("count:Q", title="Cumulative recorded events",
+                scale=alt.Scale(zero=True)),
+        color=alt.Color("series:N", scale=alt.Scale(
+            domain=list(colours), range=list(colours.values()),
+        ), legend=alt.Legend(orient="bottom", columns=2, title=None)),
+        tooltip=[alt.Tooltip("series:N"),
+                 alt.Tooltip("event_index:Q", title="Recorded event index"),
+                 alt.Tooltip("count:Q", title="Cumulative events", format=",.0f")],
+    )
+    lines = line_data.mark_line(strokeWidth=2.2, interpolate="monotone")
+    points = line_data.mark_circle(size=35, opacity=.9)
+
+    markers = []
+    for event in decision_events(events):
+        index = event.get("event_index", event.get("sequence_number"))
+        if index is None:
+            continue
+        if event.get("detected"):
+            markers.append({"event_index": index, "marker": "Detection",
+                            "attempt": event.get("attempt"),
+                            "transition": f"{event.get('from_node', '?')} → {event.get('to_node', '?')}",
+                            "detail": "Detected response; movement may still be allowed"})
+        if event.get("outcome") == "BLOCKED":
+            markers.append({"event_index": index, "marker": "Block",
+                            "attempt": event.get("attempt"),
+                            "transition": f"{event.get('from_node', '?')} → {event.get('to_node', '?')}",
+                            "detail": "Blocked; attacker stayed at the source"})
+    for event in events:
+        if event.get("event_type") == "attempt_end" and event.get("reached_database"):
+            markers.append({
+                "event_index": event.get("event_index", event.get("sequence_number")),
+                "marker": "Database reached", "attempt": event.get("attempt"),
+                "transition": "Database", "detail": "Recorded terminal success",
+            })
+    chart = alt.layer(lines, points)
+    if markers:
+        marker_frame = pd.DataFrame(markers)
+        marker_colors = {
+            "Detection": palette()["warning"],
+            "Block": palette()["error"],
+            "Database reached": palette()["success"],
+        }
+        rule = alt.Chart(marker_frame).mark_rule(strokeWidth=1.4, opacity=.68).encode(
+            x=alt.X("event_index:Q", title="Recorded event index"),
+            color=alt.Color("marker:N", scale=alt.Scale(
+                domain=list(marker_colors), range=list(marker_colors.values()),
+            ), legend=alt.Legend(orient="bottom", title="Event markers")),
+            tooltip=[alt.Tooltip("marker:N", title="Recorded event"),
+                     alt.Tooltip("event_index:Q", title="Recorded event index"),
+                     alt.Tooltip("attempt:Q", title="Attempt"),
+                     alt.Tooltip("transition:N", title="Transition"),
+                     alt.Tooltip("detail:N", title="Recorded outcome")],
+        )
+        chart = alt.layer(lines, points, rule)
+    return _style(chart.properties(title=title, height=280).resolve_scale(color="independent"))
+
+
 def grouped_bar(frame, group, series, value, colours, title, group_title, value_title,
                 tooltip_extra=(), value_format=".2f", height=260):
     """Bars side by side per group (e.g. sensor), one bar per series (configured vs observed)."""
@@ -157,3 +221,48 @@ def grouped_bar(frame, group, series, value, colours, title, group_title, value_
         y=alt.Y(f"{value}:Q"), text=alt.Text(f"{value}:Q", format=value_format),
     )
     return _style(alt.layer(bars, labels).properties(title=title, height=height))
+
+
+def q_dumbbell_chart(frame, title="Recorded Q values before and after updates"):
+    """Paired before/after Q observations, one row per recorded update."""
+    if frame.empty:
+        return None
+    data = frame.copy()
+    data["update"] = data.apply(
+        lambda row: f"Event #{row['event_index']} · {row.get('action_label', row.get('action', 'action'))}",
+        axis=1,
+    )
+    order = list(data["update"])
+    rule = alt.Chart(data).mark_rule(color=palette()["border_strong"], strokeWidth=2).encode(
+        x=alt.X("q_before:Q", title="Q value"),
+        x2="q_after:Q",
+        y=alt.Y("update:N", sort=order, title="Recorded update",
+                axis=alt.Axis(labelLimit=230)),
+        tooltip=[alt.Tooltip("event_index:Q", title="Event index"),
+                 alt.Tooltip("action:N", title="Original action ID"),
+                 alt.Tooltip("outcome:N", title="Recorded outcome"),
+                 alt.Tooltip("reward:Q", title="Recorded reward"),
+                 alt.Tooltip("q_before:Q", title="Q before", format=".4f"),
+                 alt.Tooltip("q_after:Q", title="Q after", format=".4f")],
+    )
+    long = data.melt(
+        id_vars=["event_index", "update", "action", "outcome", "reward"],
+        value_vars=["q_before", "q_after"], var_name="stage", value_name="q_value",
+    )
+    long["stage"] = long["stage"].map({"q_before": "Before", "q_after": "After"})
+    colors = {"Before": palette()["muted"], "After": palette()["primary"]}
+    points = alt.Chart(long).mark_circle(size=58, stroke=palette()["bg"], strokeWidth=1).encode(
+        x=alt.X("q_value:Q", title="Q value"),
+        y=alt.Y("update:N", sort=order, title="Recorded update",
+                axis=alt.Axis(labelLimit=230)),
+        color=alt.Color("stage:N", scale=alt.Scale(domain=list(colors), range=list(colors.values())),
+                        legend=alt.Legend(orient="bottom", title=None)),
+        tooltip=[alt.Tooltip("event_index:Q", title="Event index"),
+                 alt.Tooltip("action:N", title="Original action ID"),
+                 alt.Tooltip("outcome:N", title="Recorded outcome"),
+                 alt.Tooltip("reward:Q", title="Recorded reward"),
+                 alt.Tooltip("stage:N"),
+                 alt.Tooltip("q_value:Q", title="Q value", format=".4f")],
+    )
+    height = min(480, max(150, 26 * len(data)))
+    return _style(alt.layer(rule, points).properties(title=title, height=height))

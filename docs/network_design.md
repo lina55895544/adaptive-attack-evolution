@@ -35,9 +35,29 @@ Define the abstract graph used by the Adaptive Attack Evolution simulation.
 
 The graph structure is fixed for the first prototype. Agent decisions and defense outcomes determine the sequence of simulated events.
 
-## Open Questions
+## AAE v3 r2 topology
 
-- Should a blocked transition terminate the episode immediately?
-- Can the agent choose another available abstract route after a blocked transition?
-- What conditions terminate an episode?
-- Should multiple sensors produce different simulated detection outcomes?
+`aae_v3_r2` is a separate, approved revision. It uses the same nine nodes and Sensor A, B and C configuration as v3, while preserving the existing v1, v2 and v3 graphs and experiment outputs. Every listed edge is an attacker movement option. The two directions in a reciprocal pair are separate transitions; protocol replies do not imply an edge.
+
+The graph has 24 directed edges:
+
+- attacker -> internet
+- internet -> web_server, mail_server
+- web_server -> authentication_server, mail_server, application_server
+- mail_server -> authentication_server, file_server
+- authentication_server -> application_server, internal_server, mail_server, file_server
+- application_server -> internal_server, file_server, database
+- internal_server -> database, file_server, authentication_server, application_server
+- file_server -> database, mail_server, authentication_server, application_server, internal_server
+
+`web_server -> internal_server` is absent. Database is terminal, with no outgoing edges. The directed graph contains seven reciprocal pairs and has 79 simple attacker-to-database paths. Simple-path count is a structural graph property; a run can revisit nodes through cycles, with the configured maximum decision count bounding every attempt.
+
+Experiments use topology ID `aae_v3_r2` and are written under `outputs/experiments_v3_r2`, including separate Sensor C condition folders. The output writer refuses to reuse an existing seed folder.
+
+## Implemented Environment Semantics
+
+A blocked transition rejects that edge, increments the decision count, and leaves
+the current node and successful-movement count unchanged. The attempt can continue
+from the same node until it reaches the database, a dead end, or the configured
+decision cap. Sensor-specific outcomes are generated from configured scenario
+probabilities; the graph and sensors are entirely simulated.

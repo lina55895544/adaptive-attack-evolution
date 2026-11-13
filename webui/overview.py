@@ -9,13 +9,11 @@ Definitions (all counted from recorded events, never estimated):
 """
 
 import html
+from src.timeline import decision_events
 
 
 def run_metrics(events):
-    decisions = [
-        e for e in events
-        if e.get("event_type") == "decision"
-    ]
+    decisions = decision_events(events)
 
     ends = [
         e for e in events
@@ -48,10 +46,7 @@ def run_metrics(events):
 def recent_activity(events, limit=8):
     """The last ``limit`` recorded transitions, oldest first, as display rows."""
 
-    decisions = [
-        e for e in events
-        if e.get("event_type") == "decision"
-    ][-limit:]
+    decisions = decision_events(events)[-limit:]
 
     rows = []
 

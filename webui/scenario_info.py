@@ -13,6 +13,7 @@ Nothing here changes a scenario. Every value comes from ``src.scenarios``.
 """
 
 from src.scenarios import ALL_SCENARIOS, TEST_SCENARIOS, TRAIN_SCENARIOS
+from src.network_model import TOPOLOGY_V3_FAMILY
 
 ROUTE_OF_SENSOR = {"Sensor A": "internal_server", "Sensor B": "server_b"}
 
@@ -21,17 +22,19 @@ def _blocked(profile):
     return profile.detect_prob * profile.block_prob
 
 
-def scenario_profile(name):
+def scenario_profile(name, topology_id="aae_v1"):
     if name not in ALL_SCENARIOS:
         raise ValueError(f"Unknown scenario: {name}")
     scenario = ALL_SCENARIOS[name]
     a, b = scenario.sensors["Sensor A"], scenario.sensors["Sensor B"]
     route_invariant = (a.detect_prob, a.block_prob) == (b.detect_prob, b.block_prob)
 
+    route_of_sensor = (ROUTE_OF_SENSOR if topology_id == "aae_v1" else
+                       {"Sensor A": "web_server", "Sensor B": "mail_server"})
     if _blocked(a) < _blocked(b):
-        expected = ROUTE_OF_SENSOR["Sensor A"]
+        expected = route_of_sensor["Sensor A"]
     elif _blocked(b) < _blocked(a):
-        expected = ROUTE_OF_SENSOR["Sensor B"]
+        expected = route_of_sensor["Sensor B"]
     else:
         expected = None
 
@@ -42,6 +45,20 @@ def scenario_profile(name):
     else:  # pragma: no cover - guarded by the ALL_SCENARIOS membership check above
         raise ValueError(f"Scenario without a split: {name}")
 
+    sensor_rows = {
+        "Sensor A": {"detect_prob": a.detect_prob, "block_prob": a.block_prob,
+                     "blocked_prob": _blocked(a), "guards": (
+                         "internal_server" if topology_id == "aae_v1" else "web_server, internal_server")},
+        "Sensor B": {"detect_prob": b.detect_prob, "block_prob": b.block_prob,
+                     "blocked_prob": _blocked(b), "guards": (
+                         "server_b" if topology_id == "aae_v1" else "mail_server, file_server")},
+    }
+    if topology_id in TOPOLOGY_V3_FAMILY:
+        sensor_rows["Sensor C"] = {
+            "detect_prob": None, "block_prob": None, "blocked_prob": None,
+            "guards": "database", "configurable": True,
+        }
+
     return {
         "name": name,
         "split": split,
@@ -49,12 +66,7 @@ def scenario_profile(name):
         "route_invariant": route_invariant,
         "route_sensitive": not route_invariant,
         "expected_route": expected,
-        "sensors": {
-            "Sensor A": {"detect_prob": a.detect_prob, "block_prob": a.block_prob,
-                         "blocked_prob": _blocked(a), "guards": "internal_server"},
-            "Sensor B": {"detect_prob": b.detect_prob, "block_prob": b.block_prob,
-                         "blocked_prob": _blocked(b), "guards": "server_b"},
-        },
+        "sensors": sensor_rows,
         "detection_boost": scenario.detection_boost,
     }
 

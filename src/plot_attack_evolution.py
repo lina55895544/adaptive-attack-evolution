@@ -33,11 +33,11 @@ def plot_attack_evolution(input_path=DEFAULT_INPUT, output_dir=None):
     with input_path.open("r", newline="", encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
 
-    route_rows = [row for row in rows if row["from_node"] == "web_server"]
+    route_rows = [row for row in rows if row.get("available_actions", "").count("|") >= 1]
     if not route_rows:
         raise ValueError("No route-choice records found in the attempt log.")
 
-    attempts = [int(row["attempt"]) for row in route_rows]
+    decisions = list(range(1, len(route_rows) + 1))
     routes = [row["to_node"] for row in route_rows]
     outcomes = [row["outcome"] for row in route_rows]
     selected_q = [float(row["selected_q_before"]) for row in route_rows]
@@ -51,26 +51,28 @@ def plot_attack_evolution(input_path=DEFAULT_INPUT, output_dir=None):
         saved.append(path)
 
     plt.figure(figsize=(10, 5))
-    plt.step(attempts, [1 if r == "server_b" else 0 for r in routes], where="mid", marker="o")
-    plt.yticks([0, 1], ["internal_server", "server_b"])
-    plt.xlabel("Attempt")
-    plt.ylabel("Chosen route")
-    plt.title("Route Choice Across Attempts")
+    route_names = sorted(set(routes))
+    route_codes = {name: i for i, name in enumerate(route_names)}
+    plt.scatter(decisions, [route_codes[r] for r in routes])
+    plt.yticks(list(route_codes.values()), route_names)
+    plt.xlabel("Branching decision (event order)")
+    plt.ylabel("Chosen destination")
+    plt.title("Branch Choices Across Decisions")
     plt.grid(True, alpha=0.3)
     finish("route_selection.png")
 
     plt.figure(figsize=(10, 5))
-    plt.plot(attempts, selected_q, marker="o")
-    plt.xlabel("Attempt")
+    plt.plot(decisions, selected_q, marker="o")
+    plt.xlabel("Branching decision (event order)")
     plt.ylabel("Q-value of chosen route before decision")
     plt.title("Chosen Route Q-value Across Attempts")
     plt.grid(True, alpha=0.3)
     finish("selected_q_values.png")
 
     plt.figure(figsize=(10, 5))
-    plt.scatter(attempts, [OUTCOME_CODES.get(o, -1) for o in outcomes])
+    plt.scatter(decisions, [OUTCOME_CODES.get(o, -1) for o in outcomes])
     plt.yticks([0, 1, 2], ["BLOCKED", "DETECTED", "NOT_DETECTED"])
-    plt.xlabel("Attempt")
+    plt.xlabel("Branching decision (event order)")
     plt.ylabel("Defense outcome of route transition")
     plt.title("Defense Outcome Across Attempts")
     plt.grid(True, alpha=0.3)

@@ -10,9 +10,12 @@ Define the simulated defense outcomes used by `src/defense_model.py`. All outcom
 |---|---|---|---|
 | `NOT_DETECTED` | yes | yes | No sensor detected the transition. |
 | `DETECTED` | yes | yes | A sensor detected the transition but did not stop it. |
-| `BLOCKED` | no | no | A sensor detected the transition and the control stopped it. The current node does not change and the attempt ends. |
+| `BLOCKED` | no | yes, unless a terminal condition applies | A sensor detected the transition and the control stopped it. The current node and successful-movement count do not change; the decision count does. |
 
-Only `BLOCKED` ends an attempt through the defense. `DETECTED` does not.
+`BLOCKED` rejects that transition but does not itself end the attempt. The agent can
+choose another outgoing edge from the same node. The configured decision cap can end
+the attempt after a blocked decision. `DETECTED` allows the transition and does not
+end the attempt.
 
 ## Decision rule
 

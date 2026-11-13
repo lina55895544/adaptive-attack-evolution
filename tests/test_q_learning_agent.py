@@ -159,6 +159,8 @@ class TestQLearningAgent(unittest.TestCase):
             episode_status: str
             steps: int
             scenario_name: str = "balanced"
+            defense_mode: bool = False
+            progress_steps: int = 2
 
         agent = QLearningAgent(epsilon=0.0, epsilon_min=0.0, seed=42)
 
@@ -170,7 +172,7 @@ class TestQLearningAgent(unittest.TestCase):
             scenario_name="balanced",
         )
 
-        state_key = ("balanced", "web_server", "NOT_DETECTED", 2)
+        state_key = ("balanced", "web_server", False, 2)
         agent.q_table[(state_key, "server_b")] = 5.0
         agent.q_table[(state_key, "internal_server")] = 1.0
 
@@ -188,7 +190,7 @@ class TestQLearningAgent(unittest.TestCase):
 
         self.assertEqual(
             agent.state_key(state),
-            ("balanced", "web_server", "NOT_DETECTED", 2),
+            ("balanced", "web_server", False, 2),
         )
 
     def test_different_scenarios_have_different_state_keys(self):

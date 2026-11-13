@@ -44,7 +44,7 @@ class TestSimulationEnvironment(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.env.step("database")
 
-    def test_blocked_transition_terminates_episode(self):
+    def test_blocked_transition_stays_at_source_and_attempt_continues(self):
         self.env.defense.decide = lambda sensor_id: evaluate_event(
             DefenseOutcome.BLOCKED,
             sensor_id,
@@ -54,7 +54,10 @@ class TestSimulationEnvironment(unittest.TestCase):
 
         self.assertFalse(result.transition_allowed)
         self.assertEqual(state.current_node, "attacker")
-        self.assertEqual(state.episode_status, "terminated")
+        self.assertEqual(state.episode_status, "active")
+        self.assertEqual(state.decision_count, 1)
+        self.assertEqual(state.progress_steps, 0)
+        self.assertEqual(self.env.available_actions(), ["internet"])
 
     def test_database_terminates_episode(self):
         self.env.defense.decide = lambda sensor_id: evaluate_event(
@@ -75,12 +78,15 @@ class TestSimulationEnvironment(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             env.step("internet")
 
-    def test_step_after_termination_is_rejected(self):
+    def test_safety_cap_terminates_and_rejects_later_decisions(self):
+        self.env = SimulationEnvironment(max_decisions=1, seed=42)
+        self.env.reset()
         self.env.defense.decide = lambda sensor_id: evaluate_event(
             DefenseOutcome.BLOCKED,
             sensor_id,
         )
         self.env.step("internet")
+        self.assertEqual(self.env.state.terminal_reason, "max_decisions")
 
         with self.assertRaises(RuntimeError):
             self.env.step("internet")

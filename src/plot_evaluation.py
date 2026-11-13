@@ -25,9 +25,11 @@ METRICS = {
     "average_steps": ("Average Steps by Strategy and Scenario", "Average Steps"),
     "detection_count": ("Detection Events by Strategy and Scenario", "Detection Events"),
     "blocked_termination_rate": (
-        "Blocked Episodes by Strategy and Scenario",
-        "Blocked Episodes (%)",
+        "Attempts Terminated by Blocking (legacy metric)",
+        "Attempts (%)",
     ),
+    "blocked_transitions": ("Blocked Transitions by Strategy and Scenario", "Blocked transitions"),
+    "max_decision_termination_rate": ("Safety-Cap Terminations by Strategy and Scenario", "Attempts (%)"),
 }
 
 
@@ -47,6 +49,8 @@ def plot_evaluation(input_path=DEFAULT_INPUT, output_dir=DEFAULT_OUTPUT):
     saved = []
 
     for metric, (title, ylabel) in METRICS.items():
+        if metric not in results.columns:
+            continue
         data = results.pivot(
             index="scenario", columns="policy", values=metric
         )[policies]

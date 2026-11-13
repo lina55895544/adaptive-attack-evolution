@@ -2,16 +2,13 @@
 
 import streamlit as st
 
-from src.timeline import q_update_check
+from src.timeline import decision_events, q_update_check
 from webui import theme
 from webui.sources import load_source, source_options
 
 
 def learning_events(events):
-    return [
-        e for e in events
-        if e["event_type"] == "decision" and e.get("learning_update")
-    ]
+    return [e for e in decision_events(events) if e.get("learning_update")]
 
 
 def recorded_update_panel(max_sources=10):

@@ -2,312 +2,116 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Event timeline</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attack decision swimlanes</title>
 <style>
-  :root { --bg:#070A12; --card:#111827; --elevated:#161E2D; --border:#263247; --border-strong:#34415A;
-          --text:#F3F4F6; --muted:#9CA3AF; --subtle:#6B7280; --inactive:#4B5563;
-          --primary:#60A5FA; --secondary:#22D3EE; --violet:#8B5CF6; --success:#34D399;
-          --warning:#FBBF24; --error:#FB7185; }
-  #root { position:relative; }
-  html, body { margin:0; background:transparent; color:var(--text);
-               font-family: Inter, "Segoe UI", system-ui, sans-serif; font-size:13px; }
-  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--muted); font-size:12px; padding:2px 2px 10px; }
-  .legend span { display:inline-flex; align-items:center; gap:6px; }
-  .legend svg { flex:none; }
-  .frame { position:relative; border:1px solid var(--border); border-radius:12px; background:var(--card); overflow:hidden; }
-  .scroll { overflow:auto; max-height:430px; }
-  .row { display:flex; align-items:stretch; border-top:1px solid var(--border); min-height:66px; }
-  .row:first-child { border-top:none; }
-  .axis { position:sticky; top:0; z-index:3; background:var(--card); border-bottom:1px solid var(--border); }
-  .axis .head { color:var(--subtle); font-size:11px; letter-spacing:.08em; text-transform:uppercase; padding:9px 12px; }
-  .head { position:sticky; left:0; z-index:2; flex:none; width:206px; box-sizing:border-box; padding:9px 12px;
-          background:var(--card); border-right:1px solid var(--border); cursor:pointer; outline:none; }
-  .head:hover, .head:focus-visible { background:var(--elevated); }
-  .head.active { box-shadow: inset 3px 0 0 var(--secondary); }
-  .head .t { font-weight:600; font-size:13px; }
-  .head .s { color:var(--muted); font-size:11.5px; margin-top:3px; line-height:1.35; }
-  .track { position:relative; flex:none; }
-  svg { display:block; overflow:visible; }
-  .mk { cursor:pointer; outline:none; }
-  .mk .shape { transition: transform .22s ease, fill .22s ease, stroke .22s ease; transform-box: fill-box; transform-origin: center; }
-  .mk:hover .shape, .mk:focus-visible .shape { transform: scale(1.15); }
-  .mk:focus-visible .focus { opacity:1; }
-  .mk .focus { fill:none; stroke:var(--text); stroke-width:1.5; opacity:0; }
-  .halo { transition: transform .38s cubic-bezier(.2,.7,.2,1), opacity .2s ease; pointer-events:none; opacity:0; }
-  .halo.on { opacity:1; }
-  .pulse { animation: ring 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes ring { 0% { opacity:.55; transform:scale(1); } 100% { opacity:0; transform:scale(1.9); } }
-  .tip { position:absolute; display:none; pointer-events:none; z-index:9; max-width:280px; background:var(--elevated);
-         border:1px solid var(--border-strong); border-radius:8px; padding:8px 10px; font-size:12px; line-height:1.45;
-         box-shadow: 0 10px 24px -12px rgba(0,0,0,.7); }
-  .tip b { font-weight:600; }
-  .tip .m { color:var(--muted); }
-  .empty { padding:18px; color:var(--muted); }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation:none !important; transition:none !important; }
-  }
+:root{--bg:#070A12;--card:#111827;--elevated:#161E2D;--border:#263247;--border-strong:#34415A;--text:#F3F4F6;--muted:#9CA3AF;--subtle:#6B7280;--inactive:#4B5563;--primary:#60A5FA;--secondary:#22D3EE;--violet:#8B5CF6;--success:#34D399;--warning:#FBBF24;--error:#FB7185}
+*{box-sizing:border-box}html,body{margin:0;background:transparent;color:var(--text);font:12px Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}#root{width:100%;min-width:0}
+.intro{margin:0 2px 8px;color:var(--muted);font-size:11px}.toolbar{display:flex;align-items:end;gap:7px 10px;flex-wrap:wrap;padding:2px 2px 9px}.filter{display:grid;gap:3px;color:var(--muted);font-size:10px}.filter input,.filter select{height:28px;min-width:92px;max-width:145px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 7px;font:inherit}.checks{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 2px 6px}.checks label{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:10px;white-space:nowrap}.checks input{accent-color:var(--secondary);margin:0}.zoom{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;height:28px}.zoom input{width:68px;accent-color:var(--secondary)}.action{height:28px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);padding:4px 8px;cursor:pointer;font:inherit}.action:hover{border-color:var(--primary)}.count{margin-left:auto;color:var(--muted);font-size:10px;padding:0 2px 6px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 13px;padding:0 2px 8px;color:var(--muted);font-size:10px}.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.symbol{width:12px;height:12px;display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none}.symbol.start:before{content:"";width:10px;height:10px;border:1.5px solid var(--secondary);border-radius:50%}.symbol.start:after{content:"";position:absolute;width:3px;height:3px;background:var(--secondary);border-radius:50%}.symbol.move:before{content:"";width:9px;height:9px;border:1.5px solid var(--secondary);border-radius:50%}.symbol.detected:before{content:"";width:8px;height:8px;background:var(--warning);transform:rotate(45deg);border-radius:1px}.symbol.blocked:before{content:"";width:9px;height:9px;background:var(--error);border-radius:2px}.symbol.success:before{content:"✓";width:12px;height:12px;border-radius:50%;background:var(--success);color:var(--bg);font-size:9px;font-weight:800;text-align:center;line-height:12px}.symbol.stop:before{content:"Ⅱ";width:11px;height:11px;border-radius:50%;background:var(--inactive);color:var(--text);font-size:8px;font-weight:800;text-align:center;line-height:11px}.symbol.q:before{content:"";width:6px;height:6px;background:var(--warning);border:1px solid var(--card);border-radius:50%;box-shadow:0 0 0 1px var(--warning)}.symbol.strategy:before{content:"➜";color:var(--violet);font-size:13px}.symbol.selected:before{content:"";width:12px;height:12px;border:1.5px solid var(--primary);border-radius:50%}
+.badge-replan{fill:var(--secondary,#22D3EE);stroke:var(--card,#111827);stroke-width:1;cursor:pointer}.replan-select{cursor:pointer}.symbol.replan:before{content:"↻";color:var(--secondary);font-size:13px;font-weight:800}
+.panel{border:1px solid var(--border);border-radius:11px;background:var(--card);overflow:hidden}.axis-row,.lane{display:grid;grid-template-columns:minmax(172px,23%) minmax(0,1fr);min-width:0}.axis-row{min-height:34px;background:var(--elevated);border-bottom:1px solid var(--border)}.axis-label{display:flex;align-items:center;padding:0 12px;color:var(--subtle);font-size:9px;letter-spacing:.06em;text-transform:uppercase;border-right:1px solid var(--border)}.axis-scroll,.track-scroll{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.axis-scroll::-webkit-scrollbar,.track-scroll::-webkit-scrollbar{height:0}.axis{display:block;height:33px}.axis text{fill:var(--muted);font-size:10px;text-anchor:middle}.axis .axis-start{text-anchor:start}.axis .axis-tick{stroke:var(--border-strong);stroke-width:1}.lane{min-height:78px;border-bottom:1px solid var(--border);transition:background-color .14s ease}.lane:last-child{border-bottom:0}.lane:hover{background:color-mix(in srgb,var(--elevated) 55%,transparent)}.lane.selected{background:color-mix(in srgb,var(--primary) 7%,var(--card));box-shadow:inset 3px 0 var(--primary)}.lane-meta{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 10px 8px 12px;border-right:1px solid var(--border);overflow:hidden}.meta-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}.meta-attempt{font-weight:700;color:var(--text);font-size:11px}.meta-outcome{font-size:10px;color:var(--muted)}.meta-reward{font-variant-numeric:tabular-nums;color:var(--muted);font-size:10px}.track-scroll:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}.track{display:block;height:76px}.rail{stroke:var(--border-strong);stroke-width:1.2}.connector{stroke:var(--border-strong);stroke-width:1.3}.connector.blocked{stroke:var(--error);stroke-dasharray:4 3;stroke-width:1.8}.arrow{fill:var(--subtle)}.arrow.blocked{fill:var(--error)}.marker{cursor:pointer;outline:none}.marker .selection-ring{fill:none;stroke:var(--primary,#60A5FA);stroke-width:1.5;opacity:0}.marker.selected .selection-ring{opacity:1}.marker:hover .primary,.marker:focus-visible .primary{stroke:var(--text,#F3F4F6);stroke-width:2.3}.primary{stroke-width:1.6}.kind-start .primary,.kind-move .primary,.kind-pending .primary{fill:var(--card,#111827);stroke:var(--secondary,#22D3EE)}.kind-blocked .primary{fill:var(--error,#FB7185);stroke:var(--error,#FB7185)}.kind-detected .primary,.kind-detected_move .primary{fill:var(--warning,#FBBF24);stroke:var(--warning,#FBBF24)}.kind-success .primary{fill:var(--success,#34D399);stroke:var(--success,#34D399)}.kind-stop .primary{fill:var(--inactive,#4B5563);stroke:var(--inactive,#4B5563)}.badge-detection{fill:var(--warning,#FBBF24);stroke:var(--card,#111827);stroke-width:1}.badge-q{fill:var(--warning,#FBBF24);stroke:var(--card,#111827);stroke-width:1;cursor:pointer}.badge-strategy{fill:none;stroke:var(--violet,#A78BFA);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.marker.selected .primary{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--primary) 40%,transparent))}.empty{padding:20px 12px;color:var(--muted);text-align:center}.no-selection{padding:6px 10px;color:var(--warning);font-size:10px;border-bottom:1px solid var(--border)}.pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px;border-top:1px solid var(--border)}.pagination .count{margin:0;padding:0}.empty-filter{padding:18px;border:1px dashed var(--border-strong);margin:8px;border-radius:8px;color:var(--muted);text-align:center}
+@media(max-width:760px){.axis-row,.lane{grid-template-columns:minmax(148px,31%) minmax(0,1fr)}.lane-meta{padding-left:9px}.meta-attempt{font-size:10px}.meta-outcome,.meta-reward{font-size:9px}.checks{gap:6px}.legend{gap:6px 10px}}
+@media(max-width:520px){.axis-row,.lane{grid-template-columns:minmax(136px,37%) minmax(0,1fr)}.filter input,.filter select{min-width:82px;max-width:128px}.count{margin-left:0}.lane{min-height:72px}.track{height:70px}.legend{gap:5px 8px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
-<div id="root"></div>
+<body><div id="root"></div>
 <script>
-(function () {
+(function(){
   "use strict";
-  var STEP = 80, PAD = 44, LANE_H = 66, MID = LANE_H / 2;
-  var state = { key: "", lanes: [], order: [], selected: null, palette: {} };
-  var root = document.getElementById("root");
-
-  function send(type, data) {
-    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data), "*");
+  var root=document.getElementById("root");
+  var state={lanes:[],selectedAttempt:null,selected:null,signature:"",attemptQuery:"",outcome:"all",detection:false,block:false,qupdate:false,strategy:false,page:0,pageSize:8,axis:"decision",zoom:1};
+  var syncing=false;
+  function send(type,data){window.parent.postMessage(Object.assign({isStreamlitMessage:true,type:type},data),"*")}
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function applyPalette(p){if(!p)return;Object.keys(p).forEach(function(k){document.documentElement.style.setProperty("--"+k,p[k]);document.documentElement.style.setProperty("--"+k.replace(/_/g,"-"),p[k])})}
+  function human(v){return v==null||v===""?"Not recorded":String(v).replace(/_/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()})}
+  function number(v,digits){return v==null||v===""?"Not recorded":Number.isFinite(Number(v))?Number(v).toFixed(digits==null?2:digits):String(v)}
+  function markerLabel(g){return ({start:"Attempt start",move:"Successful movement",pending:"Transition selected; response not recorded",detected:"Detected; movement outcome not recorded",detected_move:"Detected; movement allowed",blocked:"Blocked; attacker stayed at source",success:"Database reached",stop:"Attempt stopped"})[g.kind]||human(g.kind)}
+  function decisionText(g){return g.decision_index==null?"Decision index not recorded":"Decision "+g.decision_index}
+  function positionFor(g){return g.blocked?(g.source_position||g.from):(g.position||g.source_position||g.from)}
+  function titleText(lane,g){
+    var defense=g.blocked?"Detected and blocked":g.detected?(g.allowed===true?"Detected; movement allowed":"Detected; movement not allowed"):(g.allowed===true?"Not detected; movement allowed":"Response not recorded");
+    var phaseRows=(g.phases||[]).map(function(p){return "Event "+p.i+": "+human(p.event_type)+(p.outcome?" · "+human(p.outcome):"")+(p.reward!=null?" · reward "+number(p.reward,2):"")+(p.q_before!=null||p.q_after!=null?" · Q "+number(p.q_before,3)+" → "+number(p.q_after,3):"")}).join(" | ");
+    return ["Attempt "+lane.attempt+(g.decision_index!=null?" · Decision "+g.decision_index:""),"Event order: "+(g.event_order==null?"not recorded":g.event_order),"From: "+human(g.from||g.source_position),"Attempted: "+human(g.to),"Defense: "+defense,"Result: attacker at "+human(positionFor(g)),"Sensor: "+human(g.sensor),g.reward!=null?"Reward: "+number(g.reward,2):"Reward: not recorded",g.q_update?"Q-value updated: "+number(g.q_before,3)+" → "+number(g.q_after,3):"No recorded Q update",g.strategy_change?"Verified preferred-action change": "No recorded preferred-action change",phaseRows].filter(Boolean).join(" · ");
   }
-
-  function applyPalette(p) {
-    if (!p) { return; }
-    var r = document.documentElement.style;
-    Object.keys(p).forEach(function (k) { r.setProperty("--" + k, p[k]); });
-    state.palette = p;
+  function laneMatches(lane){if(state.attemptQuery&&String(lane.attempt)!==state.attemptQuery)return false;if(state.outcome!=="all"&&lane.outcome_kind!==state.outcome)return false;if(state.detection&&!lane.features.detection)return false;if(state.block&&!lane.features.block)return false;if(state.qupdate&&!lane.features.q_update)return false;if(state.strategy&&!lane.features.strategy)return false;return true}
+  function primaryShape(g,x,y){
+    var r=6.8,kind=g.kind,shape="";
+    if(kind==="start")shape='<circle class="primary" cx="'+x+'" cy="'+y+'" r="7.1" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="2.1" fill="var(--secondary)"/>';
+    else if(kind==="blocked")shape='<rect class="primary" x="'+(x-r)+'" y="'+(y-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" rx="1.7"/>';
+    else if(kind==="detected"||kind==="detected_move")shape='<path class="primary" d="M'+x+' '+(y-r-1)+' L'+(x+r+1)+' '+y+' L'+x+' '+(y+r+1)+' L'+(x-r-1)+' '+y+' Z"/>';
+    else if(kind==="success")shape='<circle class="primary" cx="'+x+'" cy="'+y+'" r="7.5"/><path d="M'+(x-3.1)+' '+y+' l2.1 2.2 l4.4 -5.2" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+    else if(kind==="stop")shape='<circle class="primary" cx="'+x+'" cy="'+y+'" r="7"/><path d="M'+(x-2.2)+' '+(y-2.6)+' v5.2 M'+(x+2.2)+' '+(y-2.6)+' v5.2" stroke="var(--bg)" stroke-width="1.5" stroke-linecap="round"/>';
+    else shape='<circle class="primary" cx="'+x+'" cy="'+y+'" r="6.8"/>';
+    return shape;
   }
-
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+  function marker(lane,g,x,y){
+    var selected=(Number(g.i)===Number(state.selected)&&String(lane.attempt)===String(state.selectedAttempt))||g.selected;
+    var title=titleText(lane,g),shape=primaryShape(g,x,y),r=7.8;
+    var badge="";
+    if(g.blocked&&g.detected)badge+='<circle class="badge-detection" cx="'+(x-r)+'" cy="'+(y-r)+'" r="3.1"><title>Detection recorded</title></circle>';
+    if(g.q_update&&g.q_index!=null)badge+='<g class="q-select" data-attempt="'+esc(lane.attempt)+'" data-i="'+Number(g.q_index)+'" tabindex="0" role="button" aria-label="Select recorded Q update"><circle class="badge-q" cx="'+(x+r)+'" cy="'+(y-r)+'" r="3.5"><title>Q-value updated · '+esc(number(g.q_before,3))+' → '+esc(number(g.q_after,3))+'</title></circle></g>';
+    if(g.strategy_change)badge+='<path class="badge-strategy" d="M'+(x+r-2)+' '+(y+r+1)+' h7 m-3 -3 l3 3 l-3 3"><title>Verified preferred-action change</title></path>';
+    if(g.replan_index!=null)badge+='<g class="replan-select" data-attempt="'+esc(lane.attempt)+'" data-i="'+Number(g.replan_index)+'" tabindex="0" role="button" aria-label="Select replanned route"><circle class="badge-replan" cx="'+(x-r)+'" cy="'+(y+r)+'" r="3.5"><title>Replanned route · '+esc((g.replanned_route||[]).map(human).join(' → '))+' · '+esc(human(g.replan_cause))+'</title></circle></g>';
+    return '<g class="marker kind-'+esc(g.kind)+(selected?' selected':'')+'" data-attempt="'+esc(lane.attempt)+'" data-i="'+Number(g.i)+'" tabindex="0" role="button" aria-label="'+esc(title)+'" aria-current="'+(selected?'true':'false')+'"><title>'+esc(title)+'</title><circle class="selection-ring" cx="'+x+'" cy="'+y+'" r="10.5"/>'+shape+badge+'</g>';
   }
-
-  function fmtReward(v) {
-    if (v == null || isNaN(v)) { return "not recorded"; }
-    return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
-  }
-
-  // Marker shapes. Each kind has its own silhouette so colour is never the only cue.
-  function marker(ev, x, y) {
-    var c = state.palette, r = 8, out = "", fill, stroke, sw = 1.5;
-    switch (ev.kind) {
-      case "start":
-        fill = c.card; stroke = c.secondary; sw = 2;
-        out = '<circle class="shape" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>' +
-              '<circle cx="' + x + '" cy="' + y + '" r="2.5" fill="' + stroke + '"/>';
-        break;
-      case "move":
-        fill = c.elevated; stroke = c.muted;
-        out = '<circle class="shape" cx="' + x + '" cy="' + y + '" r="' + (r - 1) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
-        break;
-      case "detected":
-        out = '<path class="shape" d="M' + x + ' ' + (y - r - 1) + ' L' + (x + r + 1) + ' ' + y + ' L' + x + ' ' + (y + r + 1) + ' L' + (x - r - 1) + ' ' + y + ' Z" fill="' + c.error + '" fill-opacity=".85" stroke="' + c.error + '" stroke-width="1.5"/>';
-        break;
-      case "blocked":
-        out = '<g class="shape"><rect x="' + (x - r) + '" y="' + (y - r) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" rx="2" fill="' + c.error + '"/>' +
-              '<path d="M' + (x - 3.5) + ' ' + (y - 3.5) + ' L' + (x + 3.5) + ' ' + (y + 3.5) + ' M' + (x + 3.5) + ' ' + (y - 3.5) + ' L' + (x - 3.5) + ' ' + (y + 3.5) + '" stroke="' + c.bg + '" stroke-width="2" stroke-linecap="round"/></g>';
-        break;
-      case "success":
-        out = '<g class="shape"><circle cx="' + x + '" cy="' + y + '" r="' + (r + 1) + '" fill="' + c.success + '"/>' +
-              '<path d="M' + (x - 4) + ' ' + y + ' L' + (x - 1) + ' ' + (y + 3) + ' L' + (x + 4) + ' ' + (y - 3) + '" fill="none" stroke="' + c.bg + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>';
-        break;
-      default: // stop
-        out = '<g class="shape"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c.inactive + '"/>' +
-              '<path d="M' + (x - 4) + ' ' + y + ' L' + (x + 4) + ' ' + y + '" stroke="' + c.bg + '" stroke-width="2" stroke-linecap="round"/></g>';
+  root.addEventListener("click",function(e){var replanned=e.target.closest&&e.target.closest('.replan-select');if(replanned){e.stopImmediatePropagation();selectMarker(replanned)}},true);
+  function axisMaximum(){return state.axis==="decision"?Math.max(1,...state.lanes.map(function(l){return Number(l.max_decision||0)+0.8})):Math.max(1,...state.lanes.map(function(l){return Math.max(0,Number(l.event_count||1)-1)}))}
+  function xPosition(g,maxValue,width){var x0=26,x1=width-26,v=0;if(state.axis==="decision"){if(g.kind==="start")v=0;else if(g.kind==="success"||g.kind==="stop")v=Number(g.decision_index||0)+0.58;else v=g.decision_index==null?Number(g.event_sequence||0):Number(g.decision_index)}else v=Number(g.event_sequence||0);return x0+(x1-x0)*Math.max(0,Math.min(maxValue,v))/maxValue}
+  function svgWidth(maxValue){var viewport=root.querySelector('.track-scroll'),available=viewport?viewport.clientWidth:Math.max(180,root.clientWidth*.76);return Math.max(available,52+(maxValue+0.35)*48*state.zoom)}
+  function axisMarkup(maxValue){
+    var width=svgWidth(maxValue),x0=26,x1=width-26,axisName=state.axis==='decision'?'Decision index':'Event sequence',html='<svg class="axis" role="img" aria-label="'+axisName+' axis" width="'+width+'" style="width:'+width+'px;min-width:100%" viewBox="0 0 '+width+' 33"><line class="axis-tick" x1="'+x0+'" y1="27" x2="'+x1+'" y2="27"/><text class="axis-start" x="'+x0+'" y="13">Start</text>';
+    if(state.axis==="decision"){
+      var maxDecision=Math.max(0,...state.lanes.map(function(l){return Number(l.max_decision||0)}));
+      var decisionStride=Math.max(1,Math.ceil(maxDecision/16));
+      for(var d=1;d<=maxDecision;d+=decisionStride){var x=x0+(x1-x0)*d/maxValue;html+='<line class="axis-tick" x1="'+x+'" y1="23" x2="'+x+'" y2="29"/><text x="'+x+'" y="13">'+d+'</text>'}
+    }else{
+      var maxEvent=Math.max(0,...state.lanes.map(function(l){return Number(l.event_count||1)-1}));
+      var eventStride=Math.max(1,Math.ceil(maxEvent/16));
+      for(var e=1;e<=maxEvent;e+=eventStride){var ex=x0+(x1-x0)*e/maxValue;html+='<line class="axis-tick" x1="'+ex+'" y1="23" x2="'+ex+'" y2="29"/><text x="'+ex+'" y="13">'+e+'</text>'}
     }
-    if (ev.learn) {
-      out += '<circle class="learn" cx="' + (x + r) + '" cy="' + (y - r) + '" r="3.4" fill="' + c.warning + '" stroke="' + c.bg + '" stroke-width="1"/>';
-    }
-    return out;
+    return html+'</svg>';
   }
-
-  function describe(ev) {
-    var kind = { start: "Attempt start", move: "Movement, not detected", detected: "Detected",
-                 blocked: "Blocked", success: "Terminal: database reached", stop: "Terminal: stopped" }[ev.kind];
-    var lines = ['<b>' + esc(kind) + '</b> <span class="m">· attempt ' + ev.attempt + ' · #' + (ev.i + 1) + '</span>'];
-    lines.push(esc(ev.title));
-    if (ev.learn) { lines.push('<span class="m">Q-value updated after this decision</span>'); }
-    return lines.join("<br>");
+  function laneMarkup(lane,maxValue){
+    var groups=lane.groups||[],width=svgWidth(maxValue),x0=26,x1=width-26,y=38;
+    var svg='<svg class="track" width="'+width+'" style="width:'+width+'px;min-width:100%" viewBox="0 0 '+width+' 76" role="group" aria-label="Attempt '+esc(lane.attempt)+' timeline">';
+    if(groups.length){
+      var points=groups.map(function(g){return {g:g,x:xPosition(g,maxValue,width)}}),railEnd=points.length?points[points.length-1].x:x0;
+      svg+='<line class="rail" x1="'+x0+'" y1="'+y+'" x2="'+railEnd+'" y2="'+y+'"/>';
+      points.forEach(function(p,i){if(!i)return;var prev=points[i-1],mid=(prev.x+p.x)/2,block=p.g.kind==="blocked";svg+='<line class="connector '+(block?'blocked':'')+'" x1="'+prev.x+'" y1="'+y+'" x2="'+p.x+'" y2="'+y+'"/>';var dir=p.x>=prev.x?1:-1;svg+='<path class="arrow '+(block?'blocked':'')+'" d="M'+(mid-dir*2.5)+' '+(y-2.8)+' L'+(mid+dir*2.5)+' '+y+' L'+(mid-dir*2.5)+' '+(y+2.8)+' Z"/>'});
+      points.forEach(function(p){svg+=marker(lane,p.g,p.x,y)})
+    }else svg+='<text x="500" y="42" text-anchor="middle" fill="var(--muted)">No recorded events</text>';
+    svg+='</svg>';
+    var reward=lane.reward==null?'Reward not recorded':'Reward '+(Number(lane.reward)<0?'−':'+')+Math.abs(Number(lane.reward)).toFixed(1);
+    var outcome=lane.outcome||'Outcome not recorded';
+    return '<div class="lane '+(String(lane.attempt)===String(state.selectedAttempt)?'selected':'')+'" data-lane="'+esc(lane.attempt)+'"><div class="lane-meta"><div class="meta-line meta-attempt">Attempt '+esc(lane.attempt)+'</div><div class="meta-line meta-outcome" title="'+esc(outcome)+'">'+esc(outcome)+'</div><div class="meta-line meta-reward">'+esc(reward)+'</div></div><div class="track-scroll">'+svg+'</div></div>';
   }
-
-  function build(args) {
-    var lanes = args.lanes || [];
-    var maxPos = 1;
-    lanes.forEach(function (l) { maxPos = Math.max(maxPos, l.events.length); });
-    var width = PAD * 2 + (maxPos - 1) * STEP;
-    var order = [];
-    var html = "";
-    if (args.legend !== false) {
-      var c = state.palette;
-      html += '<div class="legend">' +
-        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="' + c.card + '" stroke="' + c.secondary + '" stroke-width="2"/><circle cx="8" cy="8" r="2.5" fill="' + c.secondary + '"/></svg>Attempt start</span>' +
-        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="' + c.elevated + '" stroke="' + c.muted + '" stroke-width="1.5"/></svg>Movement, not detected</span>' +
-        '<span><svg width="16" height="16"><path d="M8 1 L15 8 L8 15 L1 8 Z" fill="' + c.error + '" fill-opacity=".85"/></svg>Detected</span>' +
-        '<span><svg width="16" height="16"><rect x="2" y="2" width="12" height="12" rx="2" fill="' + c.error + '"/></svg>Blocked</span>' +
-        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="' + c.success + '"/></svg>Terminal: database reached</span>' +
-        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="' + c.inactive + '"/></svg>Terminal: stopped</span>' +
-        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="4" fill="' + c.warning + '"/></svg>Q-value updated</span>' +
-        '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="' + c.secondary + '" stroke-width="1.5"/></svg>Selected</span>' +
-        '</div>';
-    }
-    if (lanes.length === 0) {
-      html += '<div class="empty">No events match the filters.</div>';
-    } else {
-      html += '<div class="frame"><div class="scroll" id="scroll">';
-      html += '<div class="axis"><div class="row" style="min-height:0;border:none"><div class="head" style="cursor:default">Attempt</div>' +
-              '<div class="track"><svg width="' + width + '" height="30">';
-      for (var p = 0; p < maxPos; p++) {
-        var ax = PAD + p * STEP;
-        html += '<line x1="' + ax + '" x2="' + ax + '" y1="20" y2="26" stroke="' + state.palette.border_strong + '"/>' +
-                '<text x="' + ax + '" y="14" text-anchor="middle" fill="' + state.palette.subtle + '" font-size="11">' + (p === 0 ? "start" : p) + '</text>';
-      }
-      html += '<line x1="' + PAD + '" x2="' + (PAD + (maxPos - 1) * STEP) + '" y1="20" y2="20" stroke="' + state.palette.border_strong + '"/>';
-      html += '</svg></div></div></div>';
-
-      lanes.forEach(function (lane, li) {
-        var selectedHere = lane.events.some(function (e) { return e.i === state.selected; });
-        html += '<div class="row" data-lane="' + li + '">';
-        html += '<div class="head' + (selectedHere ? " active" : "") + '" role="button" tabindex="0" data-first="' + lane.events[0].i + '">' +
-                '<div class="t">Attempt ' + lane.attempt + '</div><div class="s">' + esc(lane.outcome) + '</div>' +
-                '<div class="s">Reward ' + esc(fmtReward(lane.reward)) + '</div></div>';
-        var w = PAD * 2 + Math.max(0, lane.events.length - 1) * STEP;
-        html += '<div class="track"><svg width="' + Math.max(w, 120) + '" height="' + LANE_H + '" data-lane="' + li + '">';
-        // connections between consecutive events
-        for (var k = 0; k + 1 < lane.events.length; k++) {
-          var a = lane.events[k], b = lane.events[k + 1];
-          var x1 = PAD + k * STEP, x2 = PAD + (k + 1) * STEP;
-          var stroke = state.palette.border_strong, dash = "", sw = 2;
-          if (b.kind === "blocked" || b.kind === "detected") { stroke = state.palette.error; dash = "5 4"; }
-          else if (selectedHere) { stroke = state.palette.secondary; sw = 2.4; }
-          html += '<line x1="' + x1 + '" y1="' + MID + '" x2="' + x2 + '" y2="' + MID + '" stroke="' + stroke +
-                  '" stroke-width="' + sw + '" stroke-dasharray="' + dash + '" stroke-linecap="round"/>';
-          html += '<path d="M' + (x1 + STEP / 2 - 3) + ' ' + (MID - 3) + ' L' + (x1 + STEP / 2 + 1) + ' ' + MID +
-                  ' L' + (x1 + STEP / 2 - 3) + ' ' + (MID + 3) + '" fill="none" stroke="' + stroke + '" stroke-width="1.4" stroke-linejoin="round"/>';
-        }
-        // halo for the selected event in this lane
-        html += '<circle class="halo" data-halo="1" cx="0" cy="0" r="15" fill="none" stroke="' + state.palette.secondary + '" stroke-width="1.6"/>';
-        html += '<circle class="halo" data-halo="2" cx="0" cy="0" r="15" fill="' + state.palette.secondary + '" fill-opacity=".08"/>';
-        lane.events.forEach(function (ev, pi) {
-          var x = PAD + pi * STEP;
-          order.push(ev.i);
-          html += '<g class="mk" tabindex="0" role="button" data-i="' + ev.i + '" data-x="' + x + '" aria-label="' +
-                  esc(describe(ev).replace(/<[^>]+>/g, " ")) + '">' +
-                  '<circle class="focus" cx="' + x + '" cy="' + MID + '" r="13"/>' +
-                  marker(ev, x, MID) + "</g>";
-        });
-        html += "</svg></div></div>";
-      });
-      html += "</div></div>";
-    }
-    html += '<div class="tip" id="tip"></div>';
-    root.innerHTML = html;
-    state.order = order;
-    state.lanes = lanes;
+  function syncScroll(source){if(syncing)return;syncing=true;var left=source.scrollLeft;root.querySelectorAll('.axis-scroll,.track-scroll').forEach(function(el){if(el!==source)el.scrollLeft=left});syncing=false}
+  function render(){
+    var total=state.lanes.length,maxValue=axisMaximum(),filtered=state.lanes.filter(laneMatches),selected=state.lanes.find(function(l){return String(l.attempt)===String(state.selectedAttempt)}),selectedHidden=selected&&!filtered.some(function(l){return String(l.attempt)===String(selected.attempt)});
+    if(selectedHidden){filtered=filtered.concat([selected]).sort(function(a,b){return Number(a.attempt)-Number(b.attempt)});state.page=0}
+    var selectedPosition=selected?filtered.findIndex(function(l){return String(l.attempt)===String(selected.attempt)}):-1;
+    if(selectedPosition>=0&&(selectedPosition<state.page*state.pageSize||selectedPosition>=(state.page+1)*state.pageSize))state.page=Math.floor(selectedPosition/state.pageSize);
+    var pages=Math.max(1,Math.ceil(filtered.length/state.pageSize));state.page=Math.min(state.page,pages-1);var start=state.page*state.pageSize,visible=filtered.slice(start,start+state.pageSize),width=svgWidth(maxValue);
+    var html='<p class="intro">Timeline · Recorded attack decisions across attempts. Select a marker to inspect the defense response and learning feedback.</p><div class="toolbar"><label class="filter">Attempt number<input data-filter="attempt" value="'+esc(state.attemptQuery)+'" placeholder="All attempts" inputmode="numeric" aria-label="Filter by attempt number"></label><label class="filter">Outcome<select data-filter="outcome"><option value="all">All outcomes</option><option value="success">Reached Database</option><option value="stopped">Stopped / decision limit</option><option value="in_progress">In progress</option><option value="unknown">Outcome not recorded</option></select></label><div class="checks">'+[['detection','Detection'],['block','Block'],['qupdate','Q update'],['strategy','Verified strategy change']].map(function(x){return '<label><input type="checkbox" data-filter="'+x[0]+'" '+(state[x[0]]?'checked':'')+'> '+x[1]+'</label>'}).join('')+'</div><label class="filter">Axis mode<select data-filter="axis"><option value="decision">Decision mode</option><option value="event">Event sequence</option></select></label><label class="zoom">Zoom <input data-filter="zoom" type="range" min="1" max="4" step="0.5" value="'+state.zoom+'"><span>'+state.zoom+'×</span></label><button class="action" data-action="fit">Fit</button><button class="action" data-action="reset">Reset filters</button><span class="count">'+(visible.length?start+1+'–'+(start+visible.length):0)+' of '+filtered.length+' visible · '+total+' total'+(selectedHidden?' · selected pinned':'')+'</span></div>';
+    html+='<div class="legend"><span><i class="symbol start"></i>Start</span><span><i class="symbol move"></i>Movement</span><span><i class="symbol detected"></i>Detected</span><span><i class="symbol blocked"></i>Blocked</span><span><i class="symbol success"></i>Database</span><span><i class="symbol stop"></i>Stopped</span><span><i class="symbol q"></i>Q update</span><span><i class="symbol strategy"></i>Preference change</span><span><i class="symbol selected"></i>Selected</span></div>';
+    if(state.lanes.some(function(l){return (l.groups||[]).some(function(g){return g.replan_index!=null})}))html=html.replace('<span><i class="symbol selected"></i>Selected</span></div>','<span><i class="symbol selected"></i>Selected</span><span><i class="symbol replan"></i>Replan</span></div>');
+    html+='<div class="panel"><div class="axis-row"><div class="axis-label">Attempt</div><div class="axis-scroll">'+axisMarkup(maxValue)+'</div></div>';
+    if(selectedHidden)html+='<div class="no-selection">The selected attempt is outside the active filters and remains visible. Reset filters to compare all attempts.</div>';
+    html+=visible.length?visible.map(function(l){return laneMarkup(l,maxValue)}).join(''):'<div class="empty-filter">No attempts match these filters. Reset filters to show the recorded attempts.</div>';
+    if(pages>1)html+='<div class="pagination"><button class="action" data-action="prev" '+(state.page===0?'disabled':'')+'>Previous</button><span class="count">Page '+(state.page+1)+' of '+pages+'</span><button class="action" data-action="next" '+(state.page>=pages-1?'disabled':'')+'>Next</button></div>';
+    html+='</div>';root.innerHTML=html;var outcome=root.querySelector('[data-filter="outcome"]');if(outcome)outcome.value=state.outcome;var axis=root.querySelector('[data-filter="axis"]');if(axis)axis.value=state.axis;
+    root.querySelectorAll('.axis-scroll,.track-scroll').forEach(function(el){el.addEventListener('scroll',function(){syncScroll(el)},{passive:true})});
+    send("streamlit:setFrameHeight",{height:Math.min(1500,Math.ceil(root.scrollHeight)+6)});
   }
-
-  function placeSelection() {
-    var sel = state.selected;
-    document.querySelectorAll(".mk").forEach(function (g) {
-      var on = Number(g.getAttribute("data-i")) === sel;
-      g.setAttribute("aria-current", on ? "true" : "false");
-    });
-    document.querySelectorAll(".head").forEach(function (h) { h.classList.remove("active"); });
-    document.querySelectorAll("svg[data-lane]").forEach(function (svg) {
-      var lane = state.lanes[Number(svg.getAttribute("data-lane"))];
-      var here = lane.events.filter(function (e) { return e.i === sel; })[0];
-      svg.querySelectorAll("[data-halo]").forEach(function (h) {
-        if (here) {
-          var x = Number(svg.querySelector('.mk[data-i="' + sel + '"]').getAttribute("data-x"));
-          h.style.transform = "translate(" + x + "px," + MID + "px)";
-          h.classList.add("on");
-        } else {
-          h.classList.remove("on");
-        }
-      });
-      if (here) {
-        var head = svg.parentNode.previousSibling;
-        if (head && head.classList) { head.classList.add("active"); }
-        var scroll = document.getElementById("scroll");
-        var mk = svg.querySelector('.mk[data-i="' + sel + '"]');
-        if (scroll && mk) {
-          var sx = Number(mk.getAttribute("data-x")) - scroll.clientWidth / 2 + 150;
-          if (sx > scroll.scrollLeft + scroll.clientWidth - 120 || sx < scroll.scrollLeft - 40) {
-            scroll.scrollLeft = Math.max(0, sx);
-          }
-        }
-      }
-    });
-  }
-
-  function choose(i) {
-    send("streamlit:setComponentValue", { value: { index: i, nonce: Date.now() + Math.random() }, dataType: "json" });
-  }
-
-  function height() {
-    send("streamlit:setFrameHeight", { height: Math.ceil(document.body.scrollHeight) + 4 });
-  }
-
-  function showTip(g, ev) {
-    var tip = document.getElementById("tip");
-    var frame = root.querySelector(".frame") || root;
-    tip.innerHTML = describe(ev);
-    tip.style.display = "block";
-    var gr = g.getBoundingClientRect(), fr = frame.getBoundingClientRect();
-    tip.style.left = Math.max(4, Math.min(gr.left - fr.left + 12, fr.width - 290)) + "px";
-    tip.style.top = (gr.top - fr.top - 8 - tip.offsetHeight) + "px";
-    if (parseFloat(tip.style.top) < 0) { tip.style.top = (gr.bottom - fr.top + 8) + "px"; }
-  }
-
-  function findEvent(i) {
-    for (var l = 0; l < state.lanes.length; l++) {
-      for (var k = 0; k < state.lanes[l].events.length; k++) {
-        if (state.lanes[l].events[k].i === i) { return state.lanes[l].events[k]; }
-      }
-    }
-    return null;
-  }
-
-  root.addEventListener("click", function (e) {
-    var g = e.target.closest && e.target.closest(".mk");
-    if (g) { choose(Number(g.getAttribute("data-i"))); return; }
-    var h = e.target.closest && e.target.closest(".head[data-first]");
-    if (h) { choose(Number(h.getAttribute("data-first"))); }
-  });
-
-  root.addEventListener("keydown", function (e) {
-    var g = e.target.closest && e.target.closest(".mk");
-    var h = e.target.closest && e.target.closest(".head[data-first]");
-    if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(Number(h.getAttribute("data-first"))); return; }
-    if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(Number(g.getAttribute("data-i"))); return; }
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      var pos = state.order.indexOf(state.selected);
-      var next = state.order[Math.max(0, Math.min(state.order.length - 1, pos + (e.key === "ArrowRight" ? 1 : -1)))];
-      if (next !== undefined) { e.preventDefault(); choose(next); }
-    }
-  });
-
-  root.addEventListener("mouseover", function (e) {
-    var g = e.target.closest && e.target.closest(".mk");
-    if (g) { var ev = findEvent(Number(g.getAttribute("data-i"))); if (ev) { showTip(g, ev); } }
-  });
-  root.addEventListener("focusin", function (e) {
-    var g = e.target.closest && e.target.closest(".mk");
-    if (g) { var ev = findEvent(Number(g.getAttribute("data-i"))); if (ev) { showTip(g, ev); } }
-  });
-  root.addEventListener("mouseout", function (e) {
-    if (e.target.closest && e.target.closest(".mk")) { document.getElementById("tip").style.display = "none"; }
-  });
-
-  window.addEventListener("message", function (event) {
-    var data = event.data;
-    if (!data || data.type !== "streamlit:render") { return; }
-    var args = data.args || {};
-    applyPalette(args.palette);
-    state.selected = args.selected;
-    var key = JSON.stringify(args.lanes) + "|" + JSON.stringify(args.palette) + "|" + args.legend;
-    if (key !== state.key) {
-      state.key = key;
-      build(args);
-    }
-    placeSelection();
-    height();
-  });
-
-  send("streamlit:componentReady", { apiVersion: 1 });
-  height();
+  function selectMarker(el){var attempt=el.getAttribute("data-attempt"),index=Number(el.getAttribute("data-i"));send("streamlit:setComponentValue",{value:{attempt:attempt,index:index,nonce:Date.now()+Math.random()},dataType:"json"})}
+  root.addEventListener("click",function(e){var q=e.target.closest&&e.target.closest('.q-select');if(q){selectMarker(q);return}var markerEl=e.target.closest&&e.target.closest('.marker');if(markerEl){selectMarker(markerEl);return}var action=e.target.closest&&e.target.closest('[data-action]');if(action){var kind=action.getAttribute('data-action');if(kind==='fit')state.zoom=1;if(kind==='reset'){state.attemptQuery='';state.outcome='all';state.detection=false;state.block=false;state.qupdate=false;state.strategy=false;state.axis='decision';state.zoom=1;state.page=0}if(kind==='prev')state.page=Math.max(0,state.page-1);if(kind==='next')state.page++;render()}});
+  root.addEventListener("keydown",function(e){var el=e.target.closest&&(e.target.closest('.marker')||e.target.closest('.q-select'));if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectMarker(el)}});
+  root.addEventListener("input",function(e){var filter=e.target.getAttribute('data-filter');if(filter==='attempt')state.attemptQuery=e.target.value.trim();if(filter==='zoom'){state.zoom=Number(e.target.value);var label=root.querySelector('.zoom span');if(label)label.textContent=state.zoom+'×'}});
+  root.addEventListener("change",function(e){var filter=e.target.getAttribute('data-filter');if(filter==='attempt')state.attemptQuery=e.target.value.trim();if(filter==='outcome')state.outcome=e.target.value;if(filter==='axis')state.axis=e.target.value;if(filter==='zoom')state.zoom=Number(e.target.value);if(filter==='detection'||filter==='block'||filter==='qupdate'||filter==='strategy')state[filter]=e.target.checked;if(filter){state.page=0;render()}});
+  window.addEventListener("message",function(e){var d=e.data;if(!d||d.type!=="streamlit:render")return;var a=d.args||{};if(a.schema_version!==2){root.innerHTML='<div class="empty-filter" role="alert">Timeline data schema mismatch. Reload the page to load the current recorded-event model.</div>';send("streamlit:setFrameHeight",{height:72});return}applyPalette(a.palette);state.lanes=a.lanes||[];state.selectedAttempt=a.selected_attempt;state.selected=a.selected;var sig=JSON.stringify([state.lanes,state.selectedAttempt,state.selected,a.palette]);if(sig!==state.signature){state.signature=sig;render()}});
+  send("streamlit:componentReady",{apiVersion:1});
 })();
-</script>
-</body>
-</html>
+</script></body></html>

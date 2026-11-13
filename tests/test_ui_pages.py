@@ -89,7 +89,7 @@ def test_simulation_run_button_starts_the_engine_and_shows_first_event():
 def test_simulation_policy_without_table_is_explained_not_faked():
     at = _app()
     at.switch_page("pages/1_Simulation.py").run()
-    at.radio(key="sim_policy").set_value("Fixed (first listed route)").run()
+    at.radio(key="sim_policy").set_value("Fixed (documented priority)").run()
 
     assert not at.exception
     assert "sim_live_run" not in at.session_state
@@ -127,17 +127,18 @@ def test_timeline_selection_moves_through_events():
     if not at.selectbox(key="tl_source").options:
         return  # no recorded sources in this checkout
     selected = at.session_state["tl_event"]
-    at.button(key="tl_next").click().run()
+    source = at.session_state["tl_source"]
+    at.button(key=f"tl-next-{source}").click().run()
 
     assert not at.exception
     assert at.session_state["tl_event"] != selected
 
 
-def test_real_results_has_five_tabs_and_handles_missing_folder(tmp_path):
+def test_real_results_has_four_research_tabs_and_handles_missing_folder(tmp_path):
     at = _app()
     at.switch_page("pages/4_Real_Results.py").run()
     assert [tab.label for tab in at.tabs] == [
-        "Path", "Event Log", "Defense Outcomes", "Q-Values", "Agent vs Baselines",
+        "Performance", "Learning Evidence", "Defense Impact", "Comparisons",
     ]
 
     at.text_input(key="results_dir").set_value(str(tmp_path / "missing"))

@@ -1,9 +1,11 @@
 # Adaptive Attack Evolution
 
 An isolated research simulation. A tabular Q-learning agent tries to reach a target
-through a six-node network guarded by two probabilistic sensors. Each attempt is
-recorded. A blocked move ends the attempt, and the learned values carry into the next
-one. Nothing here touches a real system.
+in a versioned directed graph guarded by probabilistic sensors. The original graph
+has six nodes; `aae_v3_r2` has nine nodes and 24 directed edges, including cycles.
+Attempts are recorded. A blocked move leaves the agent at its current node and the
+attempt can continue from there, subject to its decision limit. Nothing here touches
+a real system.
 
 **Research question.** When an attacker sees only the outcome of its own moves, does a
 simple learned value function change its route choices across attempts, and what does
@@ -23,8 +25,9 @@ python -m src.run_experiments --seeds 42 123 2026   # historical experiment outp
 streamlit run app.py                                 # the platform: Enter Platform, then Simulation
 ```
 
-The platform has six sections in the sidebar: **Overview**, **Simulation**,
-**Network Map**, **Timeline & Analysis**, **Real Results**, **Method & Limitations**.
+The sidebar has five pages: **Overview**, **Simulation**, **Timeline & Analysis**,
+**Real Results**, and **Method & Limitations**. Network maps appear inside the
+Simulation and Timeline workspaces.
 
 ## What the platform shows, and how to tell the kinds apart
 
@@ -51,16 +54,14 @@ The Q-Learning Lab is a teaching tool. Its calculator is not an experiment. The 
    **Step** moves one event by hand; the playback speed sets how many events each tick reveals.
    Press **Save this run** to keep a run; saved runs are written to `outputs/runs/` and replayed
    under "Saved runs" without recomputation.
-3. **Network Map**: the topology built from `build_network()`, with the path and state of a
-   chosen recorded attempt or historical attempt log.
-4. **Timeline & Analysis**: ordered events for a saved run or historical log. Selecting an event
+3. **Timeline & Analysis**: ordered events for a saved run or historical log. Selecting an event
    moves the map to that recorded event. Attempt comparison, defensive outcomes and strategy
    changes are on the same page.
-5. **Real Results**: the saved batch experiments (historical). **Method & Limitations**: the method,
+4. **Real Results**: the saved batch experiments (historical). **Method & Limitations**: the method,
    the Q-learning lab (a teaching tool), and the illustrative walkthrough.
 
-The live map and timeline are on **Simulation**. The Network Map and Timeline pages show
-recorded data, so they are not live.
+The live map and timeline are on **Simulation**. Timeline & Analysis replays the selected
+recorded source; it does not rerun the simulation.
 
 Notes on the cover and sidebar: the cover page is a plain landing screen; the sidebar appears
 after entering. Refreshing the browser starts a new session and returns to the cover page.
@@ -70,7 +71,7 @@ Background motion is decorative (a slow drift of the grid) and does not depict n
 
 | Component | Files | Responsibility |
 |---|---|---|
-| Network model | `src/network_model.py` | Directed graph of six nodes and six edges. The map is drawn from this graph. |
+| Network model | `src/network_model.py` | Versioned directed graph. The map is drawn from the selected graph. |
 | Scenarios and defense | `src/scenarios.py`, `src/defense_model.py` | Sensor probabilities, detection boost, the outcome draws. |
 | Environment | `src/simulation_environment.py` | Episode state, allowed moves, terminal reasons, event log. |
 | Reward | `src/rewards.py` | One reward function for training, evaluation and attacks. |
@@ -89,20 +90,24 @@ Background motion is decorative (a slow drift of the grid) and does not depict n
 **Goal.** Every attempt tries to reach the database. The environment fixes this goal.
 Other goals are not supported by the model.
 
-**Topology** (from `build_network()`). `attacker → internet → web_server`, then either
-`internal_server` (guarded by Sensor A) or `server_b` (guarded by Sensor B), then
-`database`. Transitions into unguarded nodes are always `NOT_DETECTED`.
+**Topology.** `src/network_model.py` contains the original six-node graph and expanded
+revisions. `aae_v3_r2` has nine nodes, 24 directed edges and cycles; see
+[`docs/network_design.md`](docs/network_design.md) for its full edge list. Sensor
+outcomes are evaluated for attempted transitions into guarded destination nodes.
 
 **Defense.** Two draws per guarded transition: `P(detected) = detect_prob`, then
 `P(blocked | detected) = block_prob`. Outcomes: `NOT_DETECTED` (allowed), `DETECTED`
-(allowed, seen by the defense), `BLOCKED` (rejected; the attempt ends). The `tightening`
-scenario raises P(detected) by 0.3 after the first detection in an attempt.
+(allowed, seen by the defense), `BLOCKED` (rejected; the agent stays at its source and
+may try another outgoing edge). The `tightening` scenario raises P(detected) by 0.3
+after the first detection in an attempt.
 
 **Scenarios.** Training: `a_strong_b_weak`, `b_strong_a_weak`, `balanced`. Held out:
 `a_very_strong`, `b_very_strong`, `weak_both`, `tightening`.
 
-**Terminal reasons.** `blocked`, `reached_database`, `dead_end`, `max_steps`. A blocked
-move leaves the agent where it was; the destination is never entered.
+**Terminal reasons.** Reaching the database, reaching a dead end, or hitting the
+configured decision limit. A blocked move leaves the agent where it was; the
+destination is never entered. It still counts as a decision, so it can consume the
+last allowed decision of an attempt.
 
 ## Learning
 
@@ -124,7 +129,7 @@ Terminal moves use `target = r`. α = 0.1, γ = 0.95.
 | Live or saved run, learning on | greedy | yes, in memory only |
 | Live or saved run, learning off | greedy | no |
 | Evaluation | greedy | never |
-| Random / Fixed | uniform random / first listed route | never |
+| Random / Fixed | uniform random / documented node-to-action priority | never |
 
 The source table on disk is never modified by a live run. Attack evolution writes its
 updated table to a separate file.
@@ -133,15 +138,16 @@ updated table to a separate file.
 
 Each recorded `decision` event carries the Q-values before the decision, the greedy
 action, whether there was a tie, the outcome, the reward and the Q-value after.
-`src/strategy.py` applies this criterion, comparing each decision state with the last
-earlier attempt that visited it:
+`src/strategy.py` compares each decision state with its previous visit. Each change
+records whether it happened within one attempt or across attempts:
 
-1. **`preferred_action_changed`** — both attempts had a unique preferred (highest-valued)
-   action, they differ, and the current attempt chose the new one. This is a strategy
-   change produced by the learned policy.
-2. **`tie_break_change`** — the chosen action changed but at least one of the two
-   decisions had a tie. No learned preference exists; this is a random tie-break.
-3. **`unexplained_choice_change`** — anything else. The survey found none.
+1. **`preferred_action_changed`** — the unique highest-valued action changed and the
+   current decision followed the new preference. Use `scope` to distinguish a local
+   within-attempt policy change from a cross-attempt change.
+2. **`tie_break_change`** — the chosen action changed but at least one decision had a
+   tie. No unique learned preference existed; this is a random tie-break.
+3. **`unexplained_choice_change`** — the chosen action changed without a preference
+   change or a tie.
 
 A **route change** is a change in the route chosen at the first choice point of
 consecutive attempts. Only route changes of kind 1 are learned changes.
@@ -288,8 +294,8 @@ seeds 42, 123, 2026; scenario-agnostic 88%, 80%, 84%.
 
 - **In the training scenarios**, the scenario-aware policy chooses the route that suits the
   scenario. On `a_strong_b_weak` it beats Random and Fixed in every seed. On `b_strong_a_weak`
-  it beats Random in every seed and ties Fixed, because Fixed's first listed route is the
-  good one there.
+  it beats Random in every seed and ties the documented Fixed priority, which follows the
+  Internal Server route for this topology.
 - **On held-out scenarios** the scenario-aware table has no learned values. Its evaluation
   is identical to Random. Any route change on a held-out scenario in the survey happens
   *during* the session, as the learning update creates values from nothing. It is online
@@ -307,7 +313,7 @@ seeds 42, 123, 2026; scenario-agnostic 88%, 80%, 84%.
   better one). The survey does not prove convergence to the best route.
 - `weak_both` and `tightening` have symmetric sensors, so the route makes no difference and
   every policy ties.
-- These results come from one six-node topology with configured probabilities. They say
+- These baseline results come from the original six-node topology with configured probabilities. They say
   nothing about real networks.
 
 ## Testing
@@ -344,7 +350,7 @@ the Overview, Network Map, Real Results and Method pages. Known gaps are listed 
 - The walkthrough and the diagrams are illustrative.
 - The Google Fonts import needs internet access; otherwise system fonts are used.
 
-- The live map and timeline are on Simulation only. The Network Map page does not follow a live run.
+- The live map and timeline are on Simulation only. Timeline & Analysis is a recorded-source replay.
 - Playback speed is limited by Streamlit's rerun time: a tick takes roughly one second in the
   development browser, so the speed setting controls events per tick, not wall-clock rate. Engine
   work per tick is under 5 ms.
